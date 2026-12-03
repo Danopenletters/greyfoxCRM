@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talent CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, premium, professional — a boutique agency's private desk.
+   IDEA: a leather-bound placement ledger: olive spine, sand pages, gold stamps.
+   PICTURE: the live pipeline, calendar and task list are the heroes.
+   COLOUR and TYPE: deep olive dominant, sand/ivory support, antique gold accent; Plus Jakarta Sans.
+   LAYOUT: olive sidebar, top bar, content views; bottom scroller nav under 760px. */
+:root{color-scheme:light dark;
+--ivory:#FBF8CF;--sand:#E8DDC7;--sage:#9DA58A;--olive:#4A5533;--gold:#C9A061;--char:#2F2F2F;--red:#A6533F;
+--bg:light-dark(#F6F2E6,#232421);--card:light-dark(#FFFDF6,#2C2D29);--line:light-dark(#E3DAC6,#3B3D36);
+--ink:light-dark(#2F2F2F,#F1EDDF);--mute:light-dark(#6E6B60,#A9A592);--side:light-dark(#4A5533,#1B1D17);
+--soft:light-dark(#EFE8D6,#34362F);--hi:light-dark(#FBF8CF,#3A3a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#F1EDDF;padding:20px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,var(--gold),#a7803f);display:grid;place-items:center;font-weight:800;color:#2a2a1c;flex:none}
+.brand b{display:block;font-size:16px;line-height:1.2}.brand small{color:#C7CBB6;font-size:12px}
+.grp{font-size:11.5px;color:#AEB497;padding:14px 12px 4px;font-weight:600}
+.nav{display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:10px;border:0;background:none;color:#DCDFCF;text-align:left;font-weight:500;min-height:42px;width:100%}
+.nav svg{width:19px;height:19px;flex:none;opacity:.85}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.on{background:rgba(201,160,97,.18);color:#fff}.nav.on svg{color:var(--gold);opacity:1}
+.nav .ct{margin-left:auto;font-size:12px;background:rgba(255,255,255,.1);padding:1px 8px;border-radius:20px}
+.nav .ct.due{background:var(--gold);color:#2a2a1c;font-weight:700}
+.side .foot{margin-top:auto;font-size:12px;color:#B9BEA6;padding:14px 10px 0}
+.top{display:flex;gap:12px;align-items:center;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em;margin-right:auto}
+.search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:0 12px;min-height:42px;width:min(300px,100%)}
+.search input{border:0;background:none;outline:none;font-size:16px;width:100%;min-height:40px;padding:0}
+.view{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:42px}
+input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--olive);padding:0}
+textarea{min-height:90px;resize:vertical;width:100%}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;min-height:42px;background:var(--olive);color:#fff;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none}
+.btn.gold{background:var(--gold);color:#2a2a1c}.btn.ghost{background:var(--soft);color:var(--ink)}.btn.warn{background:var(--red);color:#fff}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.main{padding:clamp(16px,3vw,32px)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--soft);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.g{background:color-mix(in srgb,var(--sage) 35%,var(--soft))}.pill.y{background:color-mix(in srgb,var(--gold) 30%,var(--soft))}.pill.r{background:color-mix(in srgb,var(--red) 22%,var(--soft))}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:#2a2a1c}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.note{font-size:12.5px;color:var(--mute)}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+.scroll{overflow-x:auto}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand"><div class="logo" id="logo">TC</div><div><b id="bname">Talent CRM</b><small id="btag">Recruitment workspace</small></div></div>
+  <div id="navs"></div>
+  <div class="foot" id="sidefoot"></div>
+</aside>
+<div>
+  <header class="top">
+    <h1 id="title">Dashboard</h1>
+    <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search candidates, skills, jobs" aria-label="Search"></label>
+    <label class="view">Viewing as <select id="role" aria-label="Viewing as"></select></label>
+    <button class="btn gold" id="addBtn">+ Add candidate</button>
+  </header>
+  <main class="main" id="main"></main>
+</div>
+</div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.kpi{padding:18px 20px}.kpi b{display:block;font-size:clamp(28px,4vw,36px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.kpi span{font-size:13px;color:var(--mute)}.kpi.hero{background:var(--olive);color:#F4F1E2;border-color:var(--olive)}.kpi.hero span{color:#D2D6C2}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.sec{padding:20px}.sec h2{font-size:16px;margin:0 0 14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec h2 .btn{margin-left:auto}
+.fun{display:grid;grid-template-columns:100px minmax(0,1fr) 30px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.fun .bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.fun .bar i{display:block;height:100%;border-radius:6px}
+.fun em{font-style:normal;text-align:right;font-weight:700}
+.act{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:center}.act:last-child{border:0}
+.act time{color:var(--mute);font-size:12px;white-space:nowrap;margin-left:auto}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x proximity}
+.col{background:var(--soft);border-radius:14px;padding:10px;min-height:60vh;scroll-snap-align:start;transition:background .15s}
+.col.over{background:color-mix(in srgb,var(--gold) 22%,var(--soft))}
+.colh{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;font-weight:700;font-size:13.5px}.colh span{margin-left:auto;color:var(--mute);font-weight:600}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:grab;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(47,47,47,.1)}
+.tile .r{display:flex;gap:10px;align-items:center}.tile b{font-size:14px;display:block;line-height:1.3}.tile small{color:var(--mute);font-size:12.5px;display:block}
+.tile .m{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tbl{width:100%;border-collapse:collapse}.tbl th{font-size:12px;color:var(--mute);text-align:left;font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}.tbl tr.row{cursor:pointer}.tbl tr.row:hover td{background:var(--soft)}
+.tbl tr.sel td{background:var(--hi)}
+.who{display:flex;gap:10px;align-items:center}.who b{display:block;font-size:14px}.who small{color:var(--mute);font-size:12.5px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bulk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--olive);color:#fff;padding:10px 14px;border-radius:12px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.jc{padding:18px}.jc h3{margin:0 0 3px;font-size:16px}.jc .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft);margin:14px 0 8px}
+.stars{color:var(--gold);letter-spacing:1px;font-size:13px;white-space:nowrap}
+.calg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.adg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.adpane{position:sticky;top:90px;overflow:hidden}.adout{padding:0 16px 16px;max-height:calc(100vh - 170px);overflow:auto}
+.adout pre{white-space:pre-wrap;font-size:12.5px;line-height:1.55;background:var(--soft);border-radius:12px;padding:16px;margin:0;overflow-wrap:anywhere}
+.adv{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.adv header{background:var(--olive);color:#F4F1E2;padding:24px}.adv header span{font-size:12.5px;color:#D2D6C2}.adv h2{font-size:clamp(22px,3vw,28px);margin:6px 0 12px;line-height:1.15;text-wrap:balance}
+.adv .meta{display:flex;gap:6px;flex-wrap:wrap}.adv .meta .pill{background:rgba(255,255,255,.14);color:#fff}
+.advb{padding:20px 24px 24px}.advb h3{font-size:15px;margin:20px 0 6px}.advb ul{margin:0;padding-left:20px}.advb li{margin:4px 0}.advb .lead{font-size:16px;margin:0}
+.apply{margin-top:20px;padding:14px 16px;background:var(--soft);border-radius:12px;border-left:3px solid var(--gold);font-size:14px}
+.chk{display:flex;gap:10px;padding:6px 0;font-size:14px;align-items:flex-start}.chk i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700}
+.chk i.ok{background:var(--sage);color:#fff}.chk i.no{background:color-mix(in srgb,var(--gold) 45%,var(--soft))}
+.aibox{margin-bottom:14px;border-color:color-mix(in srgb,var(--sage) 60%,var(--line))}
+.aidone{display:flex;gap:12px;align-items:flex-start}.aidone i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sage);color:#fff;font-weight:700}
+.aires{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.aihead{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.aiscore{width:78px;height:78px;border-radius:50%;flex:none;display:grid;place-items:center;align-content:center;background:radial-gradient(closest-side,var(--card) 79%,transparent 80%),conic-gradient(var(--c) calc(var(--p)*1%),var(--soft) 0)}
+.aiscore b{font-size:24px;line-height:1}.aiscore small{font-size:11px;color:var(--mute)}
+.aigrp{font-size:12.5px;font-weight:700;color:var(--mute);margin:14px 0 4px}
+.iss{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.iss p{margin:6px 0 0;font-size:14px}.iss .fix{color:var(--mute)}.iss .fix b{color:var(--ink)}
+.aiq{margin:0;padding-left:20px;font-size:14px}.aiq li{margin:3px 0}
+.sug{padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--bg)}.sug p{margin:6px 0 0}.sug ul{margin:6px 0 0;padding-left:20px}
+.chan{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.chan:last-child{border:0}
+@media(max-width:1000px){.adpane{position:static}.adout{max-height:none}}
+@media(max-width:1000px){.grid2,.grid3,.calg,.adg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:12px}.stack td:first-child::before{display:none}}
+</style>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .dn{font-size:12px;color:var(--mute);font-weight:600;padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
+.cal .d{min-height:104px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.cal .d:hover{background:var(--soft)}.cal .d.out{opacity:.45}.cal .d.today .n{background:var(--olive);color:#fff}
+.cal .n{font-size:12.5px;font-weight:700;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.ev{font-size:12px;border-radius:6px;padding:3px 6px;background:color-mix(in srgb,var(--gold) 28%,var(--card));border-left:3px solid var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.calh{display:flex;align-items:center;gap:10px;padding:14px 16px;flex-wrap:wrap}.calh h2{margin:0;font-size:18px;margin-right:auto}
+.up{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.up:last-child{border:0}
+.up .dt{text-align:center;background:var(--soft);border-radius:10px;padding:6px 0;line-height:1.15}.up .dt b{display:block;font-size:20px}.up .dt small{font-size:11.5px;color:var(--mute)}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)}.task:last-child{border:0}
+.task input{margin-top:3px;flex:none}.task.done .tt{text-decoration:line-through;color:var(--mute)}
+.task .tt{font-weight:600}.task .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.task .x{margin-left:auto;background:none;border:0;color:var(--mute);font-size:18px;min-width:34px;min-height:34px;border-radius:8px}
+.tgrp{font-size:12.5px;font-weight:700;color:var(--mute);margin:16px 0 2px}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.rule:last-child{border:0}
+.rule input[type=number]{width:70px;min-height:34px;padding:4px 8px;display:inline-block}
+.subform{max-width:440px;margin:0 auto;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.subform .hd{background:var(--olive);color:#F4F1E2;padding:22px}.subform .hd h3{margin:6px 0 4px;font-size:20px}
+.subform .bd{padding:20px;display:grid;gap:12px}
+.subform label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.subform .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink);font-size:13px}
+.tplc{padding:16px;display:flex;flex-direction:column;gap:6px}.tplc p{margin:0;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.prev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;white-space:pre-wrap;font-size:14px;max-height:300px;overflow:auto}
+.prev b{display:block;margin-bottom:8px}
+.mf{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.mf button{border:1px dashed var(--line);background:var(--soft);border-radius:8px;font-size:12px;padding:3px 8px;min-height:30px}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:13px;min-height:36px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+@media(max-width:600px){.cal .d{min-height:62px;padding:3px}.ev{font-size:0;padding:0;height:6px;border-left:0;background:var(--gold);border-radius:3px}.cal .dn{font-size:11px;padding:6px 2px;text-align:center}}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(30,32,24,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(640px,100vw);background:var(--bg);z-index:21;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.18)}
+.drawer.on{transform:none}
+.dh{padding:22px 24px;background:var(--olive);color:#F4F1E2;display:flex;gap:14px;align-items:flex-start}
+.dh h2{margin:0;font-size:22px;line-height:1.2}.dh small{color:#D2D6C2}
+.dh .x{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;width:40px;height:40px;font-size:20px;flex:none}
+.qa{display:flex;gap:8px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs{display:flex;gap:4px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:13px 12px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--ink);border-color:var(--gold)}
+.db{padding:20px 24px;overflow-y:auto;flex:1}
+.fld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fld label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute);font-weight:600}
+.fld label.w{grid-column:1/-1}.fld label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:500}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-bottom:18px}
+.kv div small{display:block;font-size:12px;color:var(--mute)}.kv div b{font-weight:600;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12.5px;padding:4px 10px;border-radius:8px;background:var(--soft)}
+.stg{display:flex;gap:4px;margin:4px 0 20px;flex-wrap:wrap}
+.stg button{flex:1 1 70px;border:0;padding:9px 4px;font-size:12px;font-weight:600;background:var(--soft);border-radius:8px;min-height:40px}
+.stg button.done{background:color-mix(in srgb,var(--sage) 45%,var(--soft))}.stg button.cur{background:var(--olive);color:#fff}
+.nt{padding:13px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.nt.shared{border-left:3px solid var(--gold)}
+.nt header{display:flex;gap:8px;font-size:12px;color:var(--mute);margin-bottom:5px;align-items:center;flex-wrap:wrap}.nt header b{color:var(--ink)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mute);display:block;cursor:pointer}
+.drop.over{border-color:var(--gold);background:var(--soft)}
+.cvf{width:100%;height:60vh;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:30;padding:16px;pointer-events:none;opacity:0;transition:opacity .2s}
+.modal.on{opacity:1;pointer-events:auto}
+.mbox{background:var(--bg);border-radius:18px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mbox h2{margin:0 0 6px;font-size:20px}.mbox .sub{margin:0 0 16px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--char);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:40;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast button{background:none;border:0;color:var(--gold);font-weight:700}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}.sw{width:38px;height:38px;border-radius:10px;border:2px solid transparent}.sw.on{border-color:var(--ink)}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:6px;z-index:10;overflow-x:auto;overflow-y:hidden}
+ .side .brand,.side .foot,.grp{display:none}#navs{display:flex;gap:2px}
+ .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;width:auto;flex:none;min-width:64px}.nav .ct{display:none}
+ .main{padding-bottom:96px}.top h1{font-size:19px}.fld,.kv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Candidate profile"></aside>
+<div class="modal" id="modal"><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const STAGES=[["Sourced","#9DA58A"],["Screening","#B7AE84"],["Submitted","#C9A061"],["Interview","#A88447"],["Offer","#6F7A4E"],["Placed","#4A5533"],["Rejected","#A08F84"]];
+const SC=Object.fromEntries(STAGES);
+const CLIENT_STAGES=["Submitted","Interview","Offer","Placed","Rejected"];
+const AVC=["#E8DDC7","#C9A061","#9DA58A","#D8C9A3","#B9C0A5","#E3C891"];
+const ACCENTS=["#C9A061","#9DA58A","#B5704B","#5E7A8A","#8C6A9E","#4A5533"];
+const SECTORS=["Finance","Healthcare","Creative","Technology","Operations"];
+const day=864e5;
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const T0=()=>sod(Date.now());
+const at=(dOff,h,m=0)=>{const d=new Date(T0()+dOff*day);d.setHours(h,m,0,0);return d.getTime()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ini=n=>String(n).split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const avc=n=>AVC[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+const ago=t=>{const d=Math.floor((Date.now()-t)/6e4);return d<1?"just now":d<60?d+"m ago":d<1440?Math.floor(d/60)+"h ago":Math.floor(d/1440)+"d ago"};
+const fdate=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const fday=t=>new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const ftime=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const p2=n=>String(n).padStart(2,"0");
+const dIn=t=>{const d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+const tIn=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())};
+const parseDT=(ds,ts="00:00")=>{const[y,m,d]=ds.split("-").map(Number),[h,mi]=ts.split(":").map(Number);return new Date(y,m-1,d,h||0,mi||0).getTime()};
+const relDay=t=>{const n=Math.round((sod(t)-T0())/day);return n===0?"Today":n===1?"Tomorrow":n===-1?"Yesterday":n<0?(-n)+" days overdue":fday(t)};
+
+const TPLS=[
+ {id:"t1",name:"Interview invitation",kind:"Candidate",subject:"Interview for {{job_title}} at {{client}}",body:"Hi {{first_name}},\n\nGreat news: {{client}} would like to meet you for the {{job_title}} role.\n\nWhen: {{interview_date}} at {{interview_time}}\nWhere: {{interview_location}}\n\nPlease reply to confirm, and let me know if you need anything before then.\n\nBest wishes,\n{{agency}}"},
+ {id:"t2",name:"Checking in",kind:"Candidate",subject:"Quick catch-up, {{first_name}}",body:"Hi {{first_name}},\n\nJust checking in to see how your search is going and whether anything has changed on your side. Are you free for a 10-minute call this week?\n\nBest wishes,\n{{agency}}"},
+ {id:"t3",name:"CV submitted to client",kind:"Candidate",subject:"Your CV has gone to {{client}}",body:"Hi {{first_name}},\n\nAs agreed, I've put you forward for the {{job_title}} role at {{client}}. I'll be in touch as soon as I hear back.\n\nBest wishes,\n{{agency}}"},
+ {id:"t4",name:"Unsuccessful application",kind:"Candidate",subject:"Update on {{job_title}}",body:"Hi {{first_name}},\n\nThank you for your time on the {{job_title}} process. On this occasion {{client}} has decided to move forward with other candidates.\n\nI'll keep you in mind for similar roles and be in touch when the right one comes up.\n\nBest wishes,\n{{agency}}"},
+ {id:"t5",name:"New job alert",kind:"Marketing",subject:"New role: {{job_title}} · {{job_location}}",body:"Hi {{first_name}},\n\nA new role has just come in that matches your interests:\n\n{{job_title}}\n{{job_location}} · {{job_salary}}\n\nReply to this email if you'd like to hear more.\n\n{{agency}}\n\nYou're receiving this because you signed up for job alerts. {{unsubscribe}}"},
+ {id:"t6",name:"Data retention notice",kind:"GDPR",subject:"How we hold your information",body:"Hi {{first_name}},\n\nUnder UK GDPR we want to let you know that {{agency}} holds your personal information (contact details, CV and notes from our conversations) so we can help you find work.\n\nWe will keep it for {{retention_months}} months from your last contact with us, then delete it unless you ask us to keep it.\n\nYou can ask us at any time to see, correct or delete your information by replying to this email.\n\nBest wishes,\n{{agency}}"},
+ {id:"t7",name:"Data removal confirmation",kind:"GDPR",subject:"Your data has been removed",body:"Hi {{first_name}},\n\nAs requested, {{agency}} has permanently removed your personal information from our systems on {{date}}, including your CV, contact details and notes.\n\nWe've kept only a minimal record that this request was completed, as the law requires. You won't hear from us again unless you get back in touch.\n\nBest wishes,\n{{agency}}"}];
+const RULES=[
+ {key:"stale",on:true,days:7,label:"Chase candidates in Sourced or Screening with no contact for",unit:"days"},
+ {key:"fb",on:true,days:3,label:"Chase the client for feedback when a CV has sat in Submitted for",unit:"days"},
+ {key:"offer",on:true,days:2,label:"Chase the candidate for a decision when an offer has been open for",unit:"days"},
+ {key:"iv",on:true,days:1,label:"Prep task before each interview, this many days ahead:",unit:"days"},
+ {key:"ret",on:true,days:0,label:"Send a retention notice when a candidate's consent is older than the retention period",unit:""}];
+
+function seed(){
+ const now=Date.now();
+ const clients=[{id:"c1",name:"Hartwell & Co",contact:"Priya Shah",email:"priya@hartwell.example",sector:"Finance"},
+  {id:"c2",name:"Northvale Health",contact:"Tom Reeves",email:"tom@northvale.example",sector:"Healthcare"},
+  {id:"c3",name:"Bramble Studio",contact:"Leah Okafor",email:"leah@bramble.example",sector:"Creative"}];
+ const jobs=[{id:"j1",clientId:"c1",title:"Senior Financial Analyst",location:"London",salary:"£65–75k",status:"Open",sector:"Finance"},
+  {id:"j2",clientId:"c1",title:"Finance Business Partner",location:"Hybrid · Leeds",salary:"£58–64k",status:"Open",sector:"Finance"},
+  {id:"j3",clientId:"c2",title:"Practice Manager",location:"Manchester",salary:"£42–48k",status:"Open",sector:"Healthcare"},
+  {id:"j4",clientId:"c3",title:"Product Designer",location:"Remote UK",salary:"£55–62k",status:"Open",sector:"Creative"},
+  {id:"j5",clientId:"c2",title:"Clinical Operations Lead",location:"Bristol",salary:"£60k",status:"On hold",sector:"Healthcare"}];
+ jobs[0].ad={headline:"Senior Financial Analyst",location:"London (hybrid, 3 days in office)",salary:"£65–75k + bonus",summary:"Hartwell & Co is a respected independent advisory firm growing its in-house finance team. As Senior Financial Analyst you'll own forecasting and performance reporting, and give leaders the insight they need to make confident decisions.",
+  resp:"Own monthly reporting, forecasting and variance analysis\nBuild and maintain financial models to support key decisions\nPartner with budget holders across the business\nPresent clear, commercial insight to senior stakeholders",reqs:"ACA, ACCA or CIMA qualified, or equivalent experience\nStrong Excel and financial modelling skills\nConfidence explaining numbers to non-finance colleagues\nA curious, improvement-minded approach",benefits:"25 days holiday plus bank holidays\nAnnual bonus up to 15%\nEnhanced pension\nPrivate healthcare",type:"Permanent",hours:"Full time",closing:dIn(T0()+21*day),apply:"hello@youragency.example",status:"Live",posted:now-4*day,confidential:false,ref:"REF-J1",updated:now-4*day,channels:{}};
+ jobs[3].ad={headline:"Product Designer",location:"Remote UK",salary:"£55–62k",summary:"",resp:"",reqs:"",benefits:"",type:"Permanent",hours:"Full time",closing:"",apply:"hello@youragency.example",status:"Draft",confidential:true,ref:"REF-J4",updated:now-day,channels:{}};
+ const P=[["Amara Clarke","Financial Analyst · Deloitte","j1","Interview","Excel,Modelling,IFRS,Power BI",5,2],
+ ["James Whitfield","FP&A Manager · Barclays","j1","Submitted","FP&A,SAP,Forecasting",4,5],
+ ["Sofia Marin","Analyst · KPMG","j1","Screening","Modelling,Python,Valuation",4,9],
+ ["Daniel Osei","Business Partner · Aviva","j2","Offer","Stakeholders,Budgeting,ACCA",5,3],
+ ["Hannah Brooks","Management Accountant","j2","Sourced","CIMA,Xero,Reporting",3,11],
+ ["Michael Tran","Practice Manager · NHS","j3","Placed","Operations,CQC,Rota planning",5,20],
+ ["Grace Adeyemi","Operations Lead · Bupa","j3","Interview","Compliance,People mgmt",4,4],
+ ["Oliver Grant","Senior Product Designer","j4","Submitted","Figma,Design systems,UX research",5,1],
+ ["Isla Fraser","UX/UI Designer","j4","Screening","Figma,Prototyping,Accessibility",4,2],
+ ["Ravi Patel","Product Designer · Monzo","j4","Rejected","Figma,Motion,iOS",3,14],
+ ["Chloe Evans","Clinical Ops Manager","j5","Sourced","Clinical governance,Lean",4,15],
+ ["Ethan Hughes","Finance Analyst","j1","Sourced","Excel,SQL",3,420]];
+ const srcs=["LinkedIn","Referral","Job board","Website","Headhunted"];
+ const cands=P.map((p,i)=>{const quiet=p[6]*day,t=now-quiet-2*day;const [f]=p[0].split(" ");return{id:"k"+i,name:p[0],title:p[1],jobId:p[2],stage:p[3],stageT:now-quiet,
+  skills:p[4].split(","),rating:p[5],email:f.toLowerCase()+"@mail.example",phone:"07700 900"+String(100+i*37).slice(0,3),
+  location:["London","Leeds","Manchester","Bristol","Remote"][i%5],salary:["£62k","£70k","£55k","£60k","£45k"][i%5],notice:["1 month","3 months","Immediate","2 months"][i%4],
+  source:srcs[i%5],consent:t,added:t,alerts:i%3!==1,cv:null,
+  notes:[{id:uid(),t:t+3600e3,by:"You",text:"Strong first call. Motivated by progression and hybrid working.",shared:false},
+   ...(CLIENT_STAGES.includes(p[3])&&p[3]!=="Rejected"?[{id:uid(),t:t+day,by:"You",text:"Submitted with CV. Excellent fit for the brief: relevant sector experience and available within notice.",shared:true}]:[])],
+  log:[{t,text:"Candidate added from "+srcs[i%5]},{t:now-quiet,text:"Moved to "+p[3]}]}});
+ const events=[{id:"e1",candId:"k0",jobId:"j1",t:at(1,10),dur:60,type:"Video call",with:"Priya Shah",loc:"Teams link to follow",notes:"First stage, competency based"},
+  {id:"e2",candId:"k6",jobId:"j3",t:at(2,14,30),dur:45,type:"In person",with:"Tom Reeves",loc:"Northvale Health, Manchester",notes:""},
+  {id:"e3",candId:"k0",jobId:"j1",t:at(8,11),dur:90,type:"In person",with:"Finance Director",loc:"Hartwell & Co, London EC2",notes:"Second stage with case study"},
+  {id:"e4",candId:"k3",jobId:"j2",t:at(-3,15),dur:60,type:"Video call",with:"Priya Shah",loc:"Teams",notes:"Final stage"}];
+ const subs=[["Lucy Morgan","Finance"],["Tariq Hussain","Technology"],["Ella Robinson","Creative"],["Nathan Price","Healthcare"],["Zara Ahmed","Finance,Operations"],["Owen Jenkins","Creative,Technology"]]
+  .map(([n,s],i)=>({id:"s"+i,name:n,email:n.split(" ")[0].toLowerCase()+"@mail.example",interests:s.split(","),location:["London","Leeds","Remote","Bristol","Manchester","Remote"][i],status:i===3?"Unsubscribed":"Subscribed",consentT:now-(i*9+2)*day,source:["Website form","LinkedIn ad","Website form","Event","Website form","Referral"][i]}));
+ const tasks=[{id:uid(),title:"Send James Whitfield's references to Hartwell & Co",due:T0(),candId:"k1",pri:"High",done:false,created:now},
+  {id:uid(),title:"Agree Q1 fee terms with Bramble Studio",due:T0()+2*day,pri:"Normal",done:false,created:now},
+  {id:uid(),title:"Write ad copy for Clinical Operations Lead",due:T0()-day,pri:"Normal",done:false,created:now},
+  {id:uid(),title:"Book Michael Tran's 4-week check-in",due:T0()+6*day,candId:"k5",pri:"Low",done:false,created:now}];
+ const emails=[{id:uid(),t:now-3*day,to:"amara@mail.example",toName:"Amara Clarke",subject:"Your CV has gone to Hartwell & Co",body:"",tpl:"CV submitted to client",status:"Queued"}];
+ return{brand:{name:"Talent CRM",tag:"Recruitment workspace",accent:"#C9A061",email:"hello@youragency.example"},clients,jobs,cands,events,subs,tasks,emails,
+  tpls:TPLS.map(t=>({...t})),rules:RULES.map(r=>({key:r.key,on:r.on,days:r.days})),settings:{retention:12},erased:[],role:"admin"};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem("tcrm-v2"))}catch(e){}
+if(!S||!S.cands){let old=null;try{old=JSON.parse(localStorage.getItem("tcrm-v1"))}catch(e){}
+ const b=seed();if(old&&old.cands){S=old;for(const k of["subs","tpls","rules","settings","erased"])S[k]=S[k]||b[k];S.events=[];S.tasks=[];S.emails=[];S.brand.email=S.brand.email||b.brand.email;
+  S.cands.forEach(c=>{c.stageT=c.stageT||c.added;c.alerts=c.alerts??false})}else S=b}
+let persisted=true;
+const save=()=>{try{localStorage.setItem("tcrm-v2",JSON.stringify(S));persisted=true}catch(e){persisted=false}};
+
+let view="dashboard",q="",openId=null,dtab="overview",fJob="",fStage="",sel=new Set(),calM=null,tFilter="open",emTab="outbox",comp=null;
+const $=id=>document.getElementById(id);
+const isAdmin=()=>S.role==="admin";
+const job=id=>S.jobs.find(j=>j.id===id);
+const client=id=>S.clients.find(c=>c.id===id);
+const cand=id=>S.cands.find(c=>c.id===id);
+const live=()=>S.cands.filter(c=>!c.erased);
+function visible(){let c=live();
+ if(!isAdmin())c=c.filter(x=>job(x.jobId)?.clientId===S.role&&CLIENT_STAGES.includes(x.stage));
+ if(q){const k=q.toLowerCase();c=c.filter(x=>[x.name,x.title,x.location,x.skills.join(" "),job(x.jobId)?.title].join(" ").toLowerCase().includes(k))}
+ return c}
+const visEvents=()=>S.events.filter(e=>isAdmin()||job(e.jobId)?.clientId===S.role).sort((a,b)=>a.t-b.t);
+const dueTasks=()=>S.tasks.filter(t=>!t.done&&t.due<=T0()).length;
+
+/* auto-reminder engine: creates chase tasks from the rules */
+function runRules(){const R=Object.fromEntries(S.rules.map(r=>[r.key,r])),now=Date.now();let made=0;
+ const add=(k,title,due,candId,jobId)=>{if(S.tasks.some(t=>t.auto===k))return;S.tasks.push({id:uid(),title,due:sod(due),candId,jobId,pri:"Normal",done:false,auto:k,created:now});made++};
+ for(const c of live()){const last=Math.max(...c.log.map(l=>l.t),c.added),j=job(c.jobId);
+  if(R.stale?.on&&["Sourced","Screening"].includes(c.stage)&&now-last>R.stale.days*day)add(`stale:${c.id}:${sod(last)}`,`Chase ${c.name}: no contact for ${Math.floor((now-last)/day)} days`,now,c.id,c.jobId);
+  if(R.fb?.on&&c.stage==="Submitted"&&now-c.stageT>R.fb.days*day)add(`fb:${c.id}:${c.stageT}`,`Chase ${client(j?.clientId)?.name||"client"} for feedback on ${c.name}`,now,c.id,c.jobId);
+  if(R.offer?.on&&c.stage==="Offer"&&now-c.stageT>R.offer.days*day)add(`offer:${c.id}:${c.stageT}`,`Chase ${c.name} for a decision on the ${j?.title||""} offer`,now,c.id,c.jobId);
+  if(R.ret?.on&&now-Math.max(c.consent,c.retT||0)>S.settings.retention*30.4*day)add(`ret:${c.id}:${c.consent}:${c.retT||0}`,`Send data retention notice to ${c.name}`,now,c.id,null)}
+ if(R.iv?.on)for(const e of S.events){const c=cand(e.candId);if(!c||c.erased)continue;if(e.t>now&&e.t-now<=(R.iv.days+1)*day)add(`iv:${e.id}:${e.t}`,`Prep ${c.name} for ${fday(e.t)} ${ftime(e.t)} interview (${job(e.jobId)?.title||""})`,e.t-R.iv.days*day,c.id,e.jobId)}
+ if(made)save();return made}
+
+const icon={dashboard:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',pipeline:'<path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v6h-4z"/>',
+ candidates:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ tasks:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+ email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ alerts:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
+ adverts:'<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ jobs:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ clients:'<path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/>',gdpr:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon[k]}</svg>`;
+function navs(){const due=dueTasks();
+ const items=isAdmin()?[["","Recruit"],["dashboard","Dashboard"],["pipeline","Pipeline"],["candidates","Candidates",live().length],["calendar","Calendar",S.events.filter(e=>e.t>Date.now()).length],["tasks","Tasks",due||null,!!due],
+  ["","Engage"],["email","Email",null],["adverts","Job adverts",S.jobs.filter(j=>j.ad?.status==="Live").length||null],["alerts","Job alerts",S.subs.filter(s=>s.status==="Subscribed").length],
+  ["","Manage"],["jobs","Jobs",S.jobs.filter(j=>j.status==="Open").length],["clients","Clients",S.clients.length],["gdpr","Data & GDPR"],["settings","Branding"]]
+ :[["dashboard","Overview"],["pipeline","Shortlist"],["candidates","Candidates",visible().length],["calendar","Interviews"],["jobs","Our roles"]];
+ if(!items.some(i=>i[0]===view))view="dashboard";
+ $("navs").innerHTML=items.map(([k,l,c,d])=>k?`<button class="nav ${view===k?"on":""}" data-v="${k}">${svg(k)}<span>${l}</span>${c!=null?`<span class="ct ${d?"due":""}">${c}</span>`:""}</button>`:`<div class="grp">${l}</div>`).join("");
+ $("sidefoot").innerHTML=isAdmin()?"Agency view · full access":"Client portal · "+esc(client(S.role)?.name)+"<br>Sees only candidates you submit";}
+function brand(){const b=S.brand;$("bname").textContent=b.name;$("btag").textContent=b.tag;$("logo").textContent=ini(b.name);
+ document.documentElement.style.setProperty("--gold",b.accent);document.title=b.name;
+ $("role").innerHTML=`<option value="admin">${esc(b.name)} (agency)</option>`+S.clients.map(c=>`<option value="${c.id}">Client: ${esc(c.name)}</option>`).join("");$("role").value=S.role;
+ $("addBtn").style.display=isAdmin()?"":"none";}
+const TITLES={adverts:"Job advert builder",dashboard:"Dashboard",pipeline:"Pipeline",candidates:"Candidates",calendar:"Interview calendar",tasks:"Tasks & reminders",email:"Email",alerts:"Job alerts",jobs:"Jobs",clients:"Clients",gdpr:"Data & GDPR",settings:"White-label branding"};
+function render(){brand();navs();$("title").textContent=isAdmin()?TITLES[view]:({dashboard:"Overview",pipeline:"Your shortlist",calendar:"Interviews",jobs:"Our roles"}[view]||TITLES[view]);
+ $("main").innerHTML=V[view]();bindMain();}
+
+const stagePill=s=>`<span class="pill" style="color:${SC[s]}"><i></i><span style="color:var(--ink)">${s}</span></span>`;
+const stars=n=>`<span class="stars" aria-label="${n} of 5">${"★".repeat(n)}${"☆".repeat(5-n)}</span>`;
+const av=n=>`<div class="av" style="background:${avc(n)}">${esc(ini(n))}</div>`;
+function evRow(e){const c=cand(e.candId),j=job(e.jobId);const d=new Date(e.t);
+ return `<div class="up" data-ev="${e.id}"><div class="dt"><small>${d.toLocaleDateString("en-GB",{month:"short"})}</small><b>${d.getDate()}</b><small>${ftime(e.t)}</small></div>
+ <div><b>${esc(c?.name||"Candidate")}</b><div class="note">${esc(j?.title||"")} · ${esc(client(j?.clientId)?.name||"")}</div><div class="note">${esc(e.type)} · ${esc(e.with||"")}</div></div></div>`}
+function taskRow(t){const c=t.candId&&cand(t.candId);const od=!t.done&&t.due<T0();
+ return `<div class="task ${t.done?"done":""}"><input type="checkbox" data-tk="${t.id}" ${t.done?"checked":""} aria-label="Mark done"><div style="flex:1"><div class="tt">${esc(t.title)}</div>
+ <div class="meta"><span class="pill ${od?"r":t.due===T0()?"y":""}">${relDay(t.due)}</span>${t.pri==="High"?'<span class="pill r">High</span>':""}${t.auto?'<span class="pill g">Auto reminder</span>':""}${c&&!c.erased?`<button class="pill" data-open="${c.id}" style="border:0">${esc(c.name)}</button>`:""}</div></div>
+ <button class="x" data-tdel="${t.id}" aria-label="Delete task">×</button></div>`}
+
+const V={
+dashboard(){const c=visible(),act=c.filter(x=>!["Placed","Rejected"].includes(x.stage));
+ const iv=visEvents().filter(e=>e.t>Date.now()),pl=c.filter(x=>x.stage==="Placed").length,of=c.filter(x=>x.stage==="Offer").length;
+ const st=isAdmin()?STAGES:STAGES.filter(s=>CLIENT_STAGES.includes(s[0]));const mx=Math.max(1,...st.map(s=>c.filter(x=>x.stage===s[0]).length));
+ const tk=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due-b.due).slice(0,5);
+ return `<div class="kpis"><div class="card kpi hero"><b>${act.length}</b><span>Active candidates in process</span></div>
+ <div class="card kpi"><b>${iv.length}</b><span>Interviews coming up</span></div><div class="card kpi"><b>${of}</b><span>Offers out</span></div>
+ <div class="card kpi"><b>${pl}</b><span>Placements</span></div>${isAdmin()?`<div class="card kpi"><b>${dueTasks()}</b><span>Tasks due or overdue</span></div>`:""}</div>
+ <div class="grid2"><div class="card sec"><h2>Pipeline by stage</h2>${st.map(([s,col])=>{const n=c.filter(x=>x.stage===s).length;return`<div class="fun"><span>${s}</span><div class="bar"><i style="width:${n/mx*100}%;background:${col}"></i></div><em>${n}</em></div>`}).join("")}</div>
+ <div class="card sec"><h2>Upcoming interviews <button class="btn ghost sm" data-go="calendar">Calendar</button></h2>${iv.slice(0,4).map(evRow).join("")||'<div class="empty">Nothing booked</div>'}</div></div>
+ ${isAdmin()?`<div class="grid2" style="margin-top:14px"><div class="card sec"><h2>Your next tasks <button class="btn ghost sm" data-go="tasks">All tasks</button></h2>${tk.map(taskRow).join("")||'<div class="empty">All clear</div>'}</div>
+ <div class="card sec"><h2>Recent activity</h2>${c.flatMap(x=>x.log.map(l=>({...l,n:x.name,id:x.id}))).sort((a,b)=>b.t-a.t).slice(0,6).map(l=>`<div class="act" data-open="${l.id}" style="cursor:pointer">${av(l.n)}<div><b>${esc(l.n)}</b><br><span class="note">${esc(l.text)}</span></div><time>${ago(l.t)}</time></div>`).join("")}</div></div>`:""}
+ <p class="note" style="margin-top:14px">Sample candidates, clients and subscribers shown. ${persisted?"Changes are saved in this browser only.":"This browser blocks storage, so changes last until you close the page."}</p>`},
+pipeline(){const c=visible();const st=isAdmin()?STAGES:STAGES.filter(s=>CLIENT_STAGES.includes(s[0]));
+ return `<div class="board">${st.map(([s,col])=>{const l=c.filter(x=>x.stage===s);return`<div class="col" data-stage="${s}"><div class="colh"><i style="width:9px;height:9px;border-radius:50%;background:${col}"></i>${s}<span>${l.length}</span></div>
+ ${l.map(x=>{const nx=S.events.find(e=>e.candId===x.id&&e.t>Date.now());return`<div class="tile" draggable="true" data-id="${x.id}" data-open="${x.id}"><div class="r">${av(x.name)}<div><b>${esc(x.name)}</b><small>${esc(job(x.jobId)?.title||"Unassigned")}</small></div></div>
+ <div class="m">${stars(x.rating)}${x.cv?'<span class="pill">CV</span>':""}${nx?`<span class="pill y">${fday(nx.t)}</span>`:""}</div></div>`}).join("")}</div>`}).join("")}</div>
+ <p class="note">Drag cards between columns to update a candidate's status, or open one to add notes, email or book an interview.</p>`},
+candidates(){let c=visible();if(fJob)c=c.filter(x=>x.jobId===fJob);if(fStage)c=c.filter(x=>x.stage===fStage);
+ const jobs=isAdmin()?S.jobs:S.jobs.filter(j=>j.clientId===S.role);const A=isAdmin();
+ [...sel].forEach(id=>{if(!c.some(x=>x.id===id))sel.delete(id)});
+ return `<div class="filters"><select id="fJob" aria-label="Filter by job"><option value="">All jobs</option>${jobs.map(j=>`<option value="${j.id}" ${fJob===j.id?"selected":""}>${esc(j.title)}</option>`).join("")}</select>
+ <select id="fStage" aria-label="Filter by stage"><option value="">All stages</option>${STAGES.filter(s=>A||CLIENT_STAGES.includes(s[0])).map(s=>`<option ${fStage===s[0]?"selected":""}>${s[0]}</option>`).join("")}</select><span class="note">${c.length} candidates</span></div>
+ ${A&&sel.size?`<div class="bulk"><b>${sel.size} selected</b><button class="btn gold sm" id="bEmail">Email / mail merge</button><button class="btn ghost sm" id="bTask">Add chase task</button><button class="btn ghost sm" id="bClear" style="margin-left:auto">Clear</button></div>`:""}
+ <div class="card" style="overflow:hidden">${c.length?`<table class="tbl stack"><thead><tr>${A?`<th style="width:40px"><input type="checkbox" id="selAll" aria-label="Select all" ${sel.size===c.length?"checked":""}></th>`:""}<th>Candidate</th><th>Role</th><th>Status</th><th>Location</th><th>Job alerts</th><th>Added</th></tr></thead><tbody>
+ ${c.map(x=>`<tr class="row ${sel.has(x.id)?"sel":""}" data-open="${x.id}">${A?`<td><input type="checkbox" data-sel="${x.id}" ${sel.has(x.id)?"checked":""} aria-label="Select ${esc(x.name)}"></td>`:""}<td><div class="who">${av(x.name)}<div><b>${esc(x.name)}</b><small>${esc(x.title)}</small></div></div></td><td>${esc(job(x.jobId)?.title||"—")}</td><td>${stagePill(x.stage)}</td><td>${esc(x.location)}</td><td>${x.alerts?'<span class="pill g">Opted in</span>':'<span class="pill">No</span>'}</td><td style="white-space:nowrap">${fdate(x.added)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No candidates match.</div>'}</div>`},
+calendar(){const ev=visEvents();if(calM==null){const d=new Date();calM=[d.getFullYear(),d.getMonth()]}
+ const [y,m]=calM,first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7));const cells=[];for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);cells.push(d)}
+ const rows=cells[35].getMonth()!==m?35:42;
+ return `<div class="grid2 calg"><div class="card" style="overflow:hidden"><div class="calh"><h2>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h2>
+ <button class="btn ghost sm" id="cPrev" aria-label="Previous month">‹</button><button class="btn ghost sm" id="cToday">Today</button><button class="btn ghost sm" id="cNext" aria-label="Next month">›</button>${isAdmin()?'<button class="btn sm" id="cAdd">+ Interview</button>':""}</div>
+ <div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dn">${d}</div>`).join("")}
+ ${cells.slice(0,rows).map(d=>{const t=d.getTime(),es=ev.filter(e=>sod(e.t)===t);return`<div class="d ${d.getMonth()!==m?"out":""} ${t===T0()?"today":""}" data-day="${dIn(t)}"><span class="n">${d.getDate()}</span>${es.map(e=>`<button class="ev" data-ev="${e.id}">${ftime(e.t)} ${esc(cand(e.candId)?.name.split(" ")[0]||"")}</button>`).join("")}</div>`}).join("")}</div></div>
+ <div class="card sec"><h2>Coming up</h2>${ev.filter(e=>e.t>Date.now()).map(evRow).join("")||'<div class="empty">No interviews booked</div>'}
+ ${isAdmin()?'<p class="note">Click any day to book an interview against a candidate and job.</p>':""}</div></div>`},
+tasks(){const all=S.tasks.slice().sort((a,b)=>a.due-b.due),t0=T0();
+ const f={open:all.filter(t=>!t.done),today:all.filter(t=>!t.done&&t.due<=t0),auto:all.filter(t=>!t.done&&t.auto),done:all.filter(t=>t.done).reverse()}[tFilter];
+ const grp=tFilter==="open"?[["Overdue",f.filter(t=>t.due<t0)],["Today",f.filter(t=>t.due===t0)],["Coming up",f.filter(t=>t.due>t0)]]:[["",f]];
+ const R=Object.fromEntries(S.rules.map(r=>[r.key,r]));
+ return `<div class="grid2"><div class="card sec"><h2>Tasks <button class="btn sm" id="tAdd">+ New task</button></h2>
+ <div class="seg" role="tablist">${[["open","Open"],["today","Due now"],["auto","Auto reminders"],["done","Done"]].map(([k,l])=>`<button class="${tFilter===k?"on":""}" data-tf="${k}">${l}</button>`).join("")}</div>
+ ${grp.map(([h,l])=>l.length?(h?`<div class="tgrp">${h} · ${l.length}</div>`:"")+l.map(taskRow).join(""):"").join("")||'<div class="empty">Nothing here. Nice work.</div>'}</div>
+ <div class="card sec"><h2>Auto-reminder rules</h2><p class="note" style="margin-top:-6px">These check your pipeline every time you open the CRM and create chase tasks automatically.</p>
+ ${RULES.map(r=>`<div class="rule"><input type="checkbox" data-rule="${r.key}" ${R[r.key]?.on?"checked":""} aria-label="Turn rule on or off"><div>${esc(r.label)} ${r.unit?`<input type="number" min="0" max="90" value="${R[r.key]?.days}" data-rdays="${r.key}" aria-label="Days"> ${r.unit}`:`(${S.settings.retention} months)`}</div></div>`).join("")}
+ <button class="btn ghost sm" id="rRun" style="margin-top:12px">Check now</button></div></div>`},
+email(){const tabs=[["outbox","Outbox & history"],["tpl","Templates"]];
+ return `<div class="filters"><div class="seg">${tabs.map(([k,l])=>`<button class="${emTab===k?"on":""}" data-et="${k}">${l}</button>`).join("")}</div><button class="btn gold" id="eNew" style="margin-left:auto">Compose / mail merge</button></div>
+ ${emTab==="outbox"?`<div class="card" style="overflow:hidden">${S.emails.length?`<table class="tbl stack"><thead><tr><th>To</th><th>Subject</th><th>Template</th><th>Status</th><th>Created</th></tr></thead><tbody>${S.emails.slice().sort((a,b)=>b.t-a.t).map(e=>`<tr class="row" data-em="${e.id}"><td><b>${esc(e.toName)}</b><br><span class="note">${esc(e.to)}</span></td><td>${esc(e.subject)}</td><td>${esc(e.tpl||"Custom")}</td><td><span class="pill y">Ready to send</span></td><td style="white-space:nowrap">${fdate(e.t)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No emails yet</div>'}</div>
+ <p class="note">Emails are written, personalised and logged against each candidate here. Actual delivery switches on once your email account is connected in the live version; until then, use "Open in your email app" when sending to one person.</p>`
+ :`<div class="cards">${S.tpls.map(t=>`<div class="card tplc"><div class="row2"><b style="flex:1">${esc(t.name)}</b><span class="pill ${t.kind==="GDPR"?"g":t.kind==="Marketing"?"y":""}">${esc(t.kind)}</span></div><div class="note">${esc(t.subject)}</div><p>${esc(t.body)}</p><div class="row2" style="margin-top:6px"><button class="btn ghost sm" data-tpl="${t.id}">Edit</button></div></div>`).join("")}
+ <button class="card tplc" id="tplNew" style="align-items:center;justify-content:center;border-style:dashed;min-height:150px;color:var(--mute);font-weight:600">+ New template</button></div>`}`},
+alerts(){const s=S.subs,sub=s.filter(x=>x.status==="Subscribed");
+ return `<div class="kpis"><div class="card kpi hero"><b>${sub.length}</b><span>Subscribed to job alerts</span></div><div class="card kpi"><b>${live().filter(c=>c.alerts).length}</b><span>Candidates opted in</span></div><div class="card kpi"><b>${s.length-sub.length}</b><span>Unsubscribed</span></div>
+ <div class="card kpi" style="display:flex;align-items:center"><button class="btn gold" id="aSend" style="width:100%;justify-content:center">Send a job alert</button></div></div>
+ <div class="grid2"><div class="card" style="overflow:hidden"><div class="sec" style="padding-bottom:0"><h2>Subscribers</h2></div>${s.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Name</th><th>Interested in</th><th>Status</th><th>Opted in</th><th></th></tr></thead><tbody>
+ ${s.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="note">${esc(x.email)} · ${esc(x.location)}</span></td><td>${x.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join(" ")}</td><td><span class="pill ${x.status==="Subscribed"?"g":""}">${x.status}</span></td><td style="white-space:nowrap">${fdate(x.consentT)}<br><span class="note">${esc(x.source)}</span></td>
+ <td><button class="btn ghost sm" data-unsub="${x.id}">${x.status==="Subscribed"?"Unsubscribe":"Resubscribe"}</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No subscribers yet</div>'}</div>
+ <div><div class="subform"><div class="hd"><span class="note" style="color:#D2D6C2">${esc(S.brand.name)}</span><h3>Get new jobs first</h3><span style="font-size:14px;color:#E4E6D8">Tell us what you're looking for and we'll email you when a matching role comes in.</span></div>
+ <form class="bd" id="sForm"><label>Full name<input id="sfN" required autocomplete="name"></label><label>Email<input id="sfE" type="email" required autocomplete="email"></label>
+ <label>Preferred location<input id="sfL" placeholder="e.g. London or Remote"></label>
+ <div><span class="note" style="font-weight:600">Interested in</span><div class="chips" style="margin-top:6px">${SECTORS.map(x=>`<label class="chip" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" name="sfI" value="${x}">${x}</label>`).join("")}</div></div>
+ <label class="ck"><input type="checkbox" id="sfO"> Yes, email me about new jobs that match my interests. I can unsubscribe at any time.</label>
+ <label class="ck"><input type="checkbox" id="sfP"> I've read how ${esc(S.brand.name)} uses my data and agree to it being stored for ${S.settings.retention} months.</label>
+ <button class="btn" type="submit">Sign me up</button></form></div>
+ <p class="note" style="text-align:center">This is your public sign-up form. It works here as a preview; in the live version it gets its own link to put on your website and LinkedIn. Both boxes start unticked so consent is freely given.</p></div></div>`},
+jobs(){const js=isAdmin()?S.jobs:S.jobs.filter(j=>j.clientId===S.role);
+ return `${isAdmin()?'<div class="filters"><button class="btn" id="addJob">+ New job</button><button class="btn gold" id="jobSpec">+ New job from a spec</button><span class="note">Upload a client\'s job spec and the AI writes the advert.</span></div>':""}<div class="cards">${js.map(j=>{const c=live().filter(x=>x.jobId===j.id&&(isAdmin()||CLIENT_STAGES.includes(x.stage)));const ne=S.events.filter(e=>e.jobId===j.id&&e.t>Date.now()).length;
+ return`<div class="card jc"><div style="display:flex;gap:8px;align-items:start"><div style="flex:1"><h3>${esc(j.title)}</h3><span class="note">${esc(client(j.clientId)?.name)} · ${esc(j.location)} · ${esc(j.salary)}</span></div><span class="pill">${esc(j.status)}</span></div>
+ <div class="bar">${STAGES.map(([s,col])=>{const n=c.filter(x=>x.stage===s).length;return n?`<i style="flex:${n};background:${col}" title="${s}: ${n}"></i>`:""}).join("")}</div>
+ <div class="note">${c.length} candidates · ${ne} interviews booked</div>
+ <div class="row2" style="margin-top:12px"><button class="btn ghost sm" data-fjob="${j.id}">Candidates</button>${isAdmin()?`<button class="btn ghost sm" data-adv="${j.id}">${j.ad?"Advert · "+j.ad.status:"Write advert"}</button><button class="btn ghost sm" data-jalert="${j.id}">Send as job alert</button>`:""}</div></div>`}).join("")}</div>`},
+clients(){return `<div class="filters"><button class="btn" id="addClient">+ New client</button><span class="note">Each client gets a private portal showing only their roles, interviews and the candidates you submit.</span></div>
+ <div class="cards">${S.clients.map(c=>{const js=S.jobs.filter(j=>j.clientId===c.id),cs=live().filter(x=>js.some(j=>j.id===x.jobId));
+ return`<div class="card jc"><div class="who">${av(c.name)}<div><h3>${esc(c.name)}</h3><small>${esc(c.sector||"")}</small></div></div>
+ <div class="kv" style="margin:14px 0 6px"><div><small>Contact</small><b>${esc(c.contact)}</b></div><div><small>Email</small><b>${esc(c.email)}</b></div>
+ <div><small>Open roles</small><b>${js.filter(j=>j.status==="Open").length}</b></div><div><small>Placements</small><b>${cs.filter(x=>x.stage==="Placed").length}</b></div></div>
+ <button class="btn ghost sm" data-asclient="${c.id}">Preview client portal</button></div>`}).join("")}</div>`},
+gdpr(){const lim=S.settings.retention*30.4*day,now=Date.now();const due=live().filter(c=>now-Math.max(c.consent,c.retT||0)>lim);
+ return `<div class="kpis"><div class="card kpi hero"><b>${due.length}</b><span>Retention notices due</span></div><div class="card kpi"><b>${live().length}</b><span>Candidate records held</span></div><div class="card kpi"><b>${S.erased.length}</b><span>Erasure requests completed</span></div></div>
+ <div class="grid2"><div class="card sec"><h2>Retention notices due ${due.length?'<button class="btn gold sm" id="gRet">Email all due</button>':""}</h2>
+ ${due.map(c=>`<div class="act">${av(c.name)}<div><b>${esc(c.name)}</b><br><span class="note">Consent recorded ${fdate(Math.max(c.consent,c.retT||0))}</span></div><button class="btn ghost sm" data-ret1="${c.id}" style="margin-left:auto">Send notice</button></div>`).join("")||'<div class="empty">Everyone is within your retention period.</div>'}
+ <h2 style="margin-top:22px">Right to erasure</h2><p class="note" style="margin-top:-6px">When someone asks to be forgotten, open their profile and choose "Erase data". You can email the removal confirmation first; their details, CV and notes are then wiped and only an anonymous record of the request is kept.</p>
+ <select id="gPick" aria-label="Choose a candidate to erase" style="width:100%"><option value="">Choose a candidate…</option>${live().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
+ <div class="card sec"><h2>Policy settings</h2><div class="fld"><label class="w">Keep candidate data for (months)<input type="number" id="gMonths" min="1" max="72" value="${S.settings.retention}"></label></div>
+ <div class="row2" style="margin-top:12px"><button class="btn sm" id="gSave">Save</button><button class="btn ghost sm" data-go2="tpl">Edit GDPR email templates</button></div>
+ <h2 style="margin-top:22px">Erasure register</h2>${S.erased.length?S.erased.slice().reverse().map(e=>`<div class="act"><div><b>${esc(e.ref)}</b><br><span class="note">${esc(e.note)}</span></div><time>${fdate(e.t)}</time></div>`).join(""):'<div class="empty">No erasure requests yet</div>'}</div></div>`},
+settings(){const b=S.brand;return `<div class="grid2"><div class="card sec"><h2>Your brand</h2><div class="fld">
+ <label class="w">Workspace name<input id="sName" value="${esc(b.name)}"></label><label class="w">Tagline<input id="sTag" value="${esc(b.tag)}"></label>
+ <label class="w">Reply-to email for outgoing mail<input id="sMail" type="email" value="${esc(b.email)}"></label>
+ <label class="w">Accent colour<div class="swatches">${ACCENTS.map(a=>`<button class="sw ${a===b.accent?"on":""}" style="background:${a}" data-acc="${a}" aria-label="Accent ${a}"></button>`).join("")}</div></label></div>
+ <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="sSave">Save branding</button><button class="btn ghost" id="sReset">Reset demo data</button></div></div>
+ <div class="card sec"><h2>Preview</h2><div style="background:var(--side);border-radius:14px;padding:18px;color:#F1EDDF"><div class="brand" style="padding:0"><div class="logo">${esc(ini(b.name))}</div><div><b>${esc(b.name)}</b><small>${esc(b.tag)}</small></div></div></div>
+ <p class="note" style="margin-top:14px">Clients see your name, initials and accent colour in their portal, and candidates see your name on emails and the job-alert sign-up form. Internal notes, ratings and salary details stay hidden from clients.</p></div></div>`}
+};
+
+function bindMain(){const m=$("main"),on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ m.querySelectorAll("[data-open]").forEach(e=>e.onclick=ev=>{if(ev.target.closest("input"))return;ev.stopPropagation();openC(e.dataset.open)});
+ m.querySelectorAll("[data-go]").forEach(e=>e.onclick=()=>{view=e.dataset.go;render()});
+ m.querySelectorAll("[data-go2]").forEach(e=>e.onclick=()=>{view="email";emTab=e.dataset.go2;render()});
+ m.querySelectorAll("[data-fjob]").forEach(e=>e.onclick=()=>{fJob=e.dataset.fjob;fStage="";view="candidates";render()});
+ m.querySelectorAll("[data-asclient]").forEach(e=>e.onclick=()=>{S.role=e.dataset.asclient;view="dashboard";save();render()});
+ if($("fJob"))$("fJob").onchange=e=>{fJob=e.target.value;render()};
+ if($("fStage"))$("fStage").onchange=e=>{fStage=e.target.value;render()};
+ on("addJob",jobForm);on("jobSpec",()=>specUpload("new:"+S.clients[0]?.id));on("addClient",clientForm);
+ /* selection + bulk */
+ m.querySelectorAll("[data-sel]").forEach(e=>e.onchange=()=>{e.checked?sel.add(e.dataset.sel):sel.delete(e.dataset.sel);render()});
+ if($("selAll"))$("selAll").onchange=e=>{const ids=[...m.querySelectorAll("[data-sel]")].map(x=>x.dataset.sel);e.target.checked?ids.forEach(i=>sel.add(i)):sel.clear();render()};
+ on("bEmail",()=>compose({rec:[...sel].map(id=>({k:"c",id}))}));on("bClear",()=>{sel.clear();render()});
+ on("bTask",()=>{[...sel].forEach(id=>S.tasks.push({id:uid(),title:"Chase "+cand(id).name,due:T0()+day,candId:id,pri:"Normal",done:false,created:Date.now()}));toast(sel.size+" chase tasks added for tomorrow");sel.clear();save();render()});
+ /* pipeline */
+ m.querySelectorAll(".tile").forEach(t=>t.ondragstart=e=>e.dataTransfer.setData("text/plain",t.dataset.id));
+ m.querySelectorAll(".col").forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add("over")};c.ondragleave=()=>c.classList.remove("over");
+  c.ondrop=e=>{e.preventDefault();c.classList.remove("over");setStage(e.dataTransfer.getData("text/plain"),c.dataset.stage)}});
+ /* calendar */
+ m.querySelectorAll("[data-ev]").forEach(e=>e.onclick=ev=>{ev.stopPropagation();evDetail(e.dataset.ev)});
+ m.querySelectorAll("[data-day]").forEach(e=>e.onclick=()=>{if(isAdmin())evForm(null,{date:e.dataset.day})});
+ on("cPrev",()=>{calM=calM[1]?[calM[0],calM[1]-1]:[calM[0]-1,11];render()});on("cNext",()=>{calM=calM[1]<11?[calM[0],calM[1]+1]:[calM[0]+1,0];render()});
+ on("cToday",()=>{calM=null;render()});on("cAdd",()=>evForm());
+ /* tasks */
+ bindTasks(m);
+ m.querySelectorAll("[data-tf]").forEach(e=>e.onclick=()=>{tFilter=e.dataset.tf;render()});on("tAdd",()=>taskForm());
+ m.querySelectorAll("[data-rule]").forEach(e=>e.onchange=()=>{S.rules.find(r=>r.key===e.dataset.rule).on=e.checked;save();runRules();render()});
+ m.querySelectorAll("[data-rdays]").forEach(e=>e.onchange=()=>{S.rules.find(r=>r.key===e.dataset.rdays).days=Math.max(0,+e.value||0);save()});
+ on("rRun",()=>{const n=runRules();render();toast(n?n+" new reminder tasks created":"No new reminders needed")});
+ /* email */
+ m.querySelectorAll("[data-et]").forEach(e=>e.onclick=()=>{emTab=e.dataset.et;render()});on("eNew",()=>compose({rec:[]}));
+ m.querySelectorAll("[data-tpl]").forEach(e=>e.onclick=()=>tplForm(S.tpls.find(t=>t.id===e.dataset.tpl)));on("tplNew",()=>tplForm());
+ m.querySelectorAll("[data-em]").forEach(e=>e.onclick=()=>emView(S.emails.find(x=>x.id===e.dataset.em)));
+ /* alerts */
+ m.querySelectorAll("[data-unsub]").forEach(e=>e.onclick=()=>{const s=S.subs.find(x=>x.id===e.dataset.unsub);s.status=s.status==="Subscribed"?"Unsubscribed":"Subscribed";if(s.status==="Subscribed")s.consentT=Date.now();save();render();toast(s.name+" "+s.status.toLowerCase())});
+ bindAdverts(m);m.querySelectorAll("[data-adv]").forEach(e=>e.onclick=()=>{adJob=e.dataset.adv;view="adverts";render();scrollTo(0,0)});
+ on("aSend",()=>alertPick());m.querySelectorAll("[data-jalert]").forEach(e=>e.onclick=()=>alertCompose(e.dataset.jalert));
+ if($("sForm"))$("sForm").onsubmit=e=>{e.preventDefault();const n=$("sfN").value.trim(),em=$("sfE").value.trim();
+  if(!$("sfO").checked||!$("sfP").checked)return toast("Please tick both boxes to sign up");
+  if(S.subs.some(s=>s.email.toLowerCase()===em.toLowerCase()))return toast("That email is already signed up");
+  S.subs.unshift({id:uid(),name:n,email:em,location:$("sfL").value.trim()||"Any",interests:[...m.querySelectorAll("[name=sfI]:checked")].map(x=>x.value),status:"Subscribed",consentT:Date.now(),source:"Website form"});save();render();toast(n+" signed up for job alerts")};
+ /* gdpr */
+ on("gSave",()=>{S.settings.retention=Math.max(1,+$("gMonths").value||12);save();runRules();render();toast("Retention policy saved")});
+ on("gRet",()=>{const lim=S.settings.retention*30.4*day;compose({rec:live().filter(c=>Date.now()-Math.max(c.consent,c.retT||0)>lim).map(c=>({k:"c",id:c.id})),tplId:"t6"})});
+ m.querySelectorAll("[data-ret1]").forEach(e=>e.onclick=()=>compose({rec:[{k:"c",id:e.dataset.ret1}],tplId:"t6"}));
+ if($("gPick"))$("gPick").onchange=e=>{if(e.target.value)eraseForm(cand(e.target.value))};
+ /* settings */
+ m.querySelectorAll("[data-acc]").forEach(e=>e.onclick=()=>{S.brand.accent=e.dataset.acc;save();render()});
+ on("sSave",()=>{S.brand.name=$("sName").value.trim()||"Talent CRM";S.brand.tag=$("sTag").value.trim();S.brand.email=$("sMail").value.trim();save();render();toast("Branding saved")});
+ on("sReset",()=>{const old=JSON.stringify(S);S=seed();runRules();save();render();toast("Demo data restored",()=>{S=JSON.parse(old);save();render()})});}
+function bindTasks(root){
+ root.querySelectorAll("[data-tk]").forEach(e=>e.onchange=()=>{const t=S.tasks.find(x=>x.id===e.dataset.tk);t.done=e.checked;t.doneT=Date.now();save();render();if(openId)drawer();if(t.done)toast("Task done",()=>{t.done=false;save();render();if(openId)drawer()})});
+ root.querySelectorAll("[data-tdel]").forEach(e=>e.onclick=()=>{const i=S.tasks.findIndex(x=>x.id===e.dataset.tdel),t=S.tasks[i];if(t.auto){t.done=true;t.dismissed=true}else S.tasks.splice(i,1);save();render();if(openId)drawer();toast("Task removed",()=>{if(t.auto){t.done=false}else S.tasks.splice(i,0,t);save();render();if(openId)drawer()})});
+ root.querySelectorAll("[data-open]").forEach(e=>{if(!e.onclick)e.onclick=()=>openC(e.dataset.open)});}
+
+function setStage(id,s){const x=cand(id);if(!x||x.stage===s)return;const prev=x.stage,pt=x.stageT;
+ x.stage=s;x.stageT=Date.now();x.log.push({t:Date.now(),text:`Moved from ${prev} to ${s}`+(isAdmin()?"":" by "+client(S.role)?.contact)});runRules();save();render();if(openId===id)drawer();
+ toast(`${x.name} moved to ${s}`+(s==="Interview"&&isAdmin()?"":""),()=>{x.stage=prev;x.stageT=pt;x.log.pop();save();render();if(openId===id)drawer()});
+ if(s==="Interview"&&isAdmin()&&!S.events.some(e=>e.candId===id&&e.t>Date.now()))setTimeout(()=>evForm(null,{candId:id}),350)}
+
+/* ---------- candidate drawer ---------- */
+function openC(id){openId=id;dtab="overview";drawer();$("drawer").classList.add("on");$("scrim").classList.add("on")}
+function closeD(){openId=null;$("drawer").classList.remove("on");if(!$("modal").classList.contains("on"))$("scrim").classList.remove("on")}
+function drawer(){const x=cand(openId);if(!x||x.erased)return closeD();const j=job(x.jobId),A=isAdmin();
+ const st=A?STAGES.map(s=>s[0]):CLIENT_STAGES;const ci=st.indexOf(x.stage);
+ const notes=x.notes.filter(n=>A||n.shared).sort((a,b)=>b.t-a.t);const evs=S.events.filter(e=>e.candId===x.id).sort((a,b)=>a.t-b.t);
+ const tks=S.tasks.filter(t=>t.candId===x.id&&!t.done);const mails=S.emails.filter(e=>e.candId===x.id);
+ const tabs=[["overview","Overview"],["notes",`Notes (${notes.length})`],["iv",`Interviews (${evs.length})`],["cv","CV"],...(A?[["tasks",`Tasks (${tks.length})`],["mail",`Emails (${mails.length})`],["log","Activity"]]:[])];
+ let body="";
+ if(dtab==="overview")body=`<small class="note">Recruitment status</small><div class="stg">${st.map((s,i)=>`<button class="${s===x.stage?"cur":i<ci&&x.stage!=="Rejected"?"done":""}" data-st="${s}">${s}</button>`).join("")}</div>
+  <div class="kv"><div><small>Applying for</small><b>${esc(j?.title||"—")}</b></div><div><small>Client</small><b>${esc(client(j?.clientId)?.name||"—")}</b></div>
+  <div><small>Email</small><b>${esc(x.email)}</b></div><div><small>Phone</small><b>${esc(x.phone)}</b></div><div><small>Location</small><b>${esc(x.location)}</b></div><div><small>Notice period</small><b>${esc(x.notice)}</b></div>
+  ${A?`<div><small>Salary expectation</small><b>${esc(x.salary)}</b></div><div><small>Source</small><b>${esc(x.source)}</b></div><div><small>Rating</small><b>${stars(x.rating)}</b></div><div><small>GDPR consent</small><b>${fdate(x.consent)}</b></div>
+  <div><small>Job alerts</small><b>${x.alerts?"Opted in":"Not opted in"}</b></div><div><small>Retention notice</small><b>${x.retT?"Sent "+fdate(x.retT):"Not sent"}</b></div>`:""}</div>
+  <small class="note">Skills</small><div class="chips" style="margin:6px 0 20px">${x.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>
+  ${A?`<div class="row2"><button class="btn ghost sm" id="edC">Edit details</button><button class="btn ghost sm" id="alC">${x.alerts?"Remove from job alerts":"Opt in to job alerts"}</button><button class="btn warn sm" id="erC" style="margin-left:auto">Erase data (GDPR)</button></div>`:""}`;
+ if(dtab==="notes")body=`<div class="card" style="padding:14px;margin-bottom:16px"><textarea id="nt" placeholder="${A?"Add a note: call summary, interview feedback, next steps…":"Leave feedback for the recruiter…"}"></textarea>
+  <div class="row2" style="margin-top:10px">${A?'<label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ntS"> Share with client</label>':""}<button class="btn" id="ntAdd" style="margin-left:auto">Add note</button></div></div>
+  ${notes.map(n=>`<div class="nt ${n.shared?"shared":""}"><header><b>${esc(n.by)}</b>· ${ago(n.t)}${A?`<span class="pill" style="margin-left:auto">${n.shared?"Shared with client":"Internal"}</span>`:""}</header>${esc(n.text).replace(/\n/g,"<br>")}</div>`).join("")||'<div class="empty">No notes yet</div>'}`;
+ if(dtab==="iv")body=(A?'<button class="btn sm" id="ivAdd" style="margin-bottom:10px">+ Book interview</button>':"")+(evs.map(evRow).join("")||'<div class="empty">No interviews booked</div>');
+ if(dtab==="cv")body=x.cv?`<div class="card" style="padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>${esc(x.cv.name)}</b><br><span class="note">Uploaded ${fdate(x.cv.t)} · ${(x.cv.size/1024).toFixed(0)} KB</span></div>
+  ${A?'<label class="btn ghost sm" for="cvIn">Replace</label><button class="btn ghost sm" id="cvDel">Remove</button>':""}</div>
+  ${/pdf|image/.test(x.cv.type)?`<iframe class="cvf" id="cvf" title="CV preview"></iframe>`:'<p class="note">Preview is available for PDF and image files.</p>'}<input type="file" id="cvIn" hidden accept=".pdf,.doc,.docx,image/*">`
+  :(A?`<label class="drop" id="drop" for="cvIn"><b>Drop a CV here</b><br>or click to choose a PDF, Word file or image (up to 3 MB)<input type="file" id="cvIn" hidden accept=".pdf,.doc,.docx,image/*"></label>`:'<div class="empty">No CV has been shared yet.</div>');
+ if(dtab==="tasks")body='<button class="btn sm" id="tkAdd" style="margin-bottom:6px">+ Add task or reminder</button>'+(tks.map(taskRow).join("")||'<div class="empty">No open tasks</div>');
+ if(dtab==="mail")body='<button class="btn sm" id="mlAdd" style="margin-bottom:10px">+ New email</button>'+(mails.slice().reverse().map(e=>`<div class="nt" data-em="${e.id}" style="cursor:pointer"><header><b>${esc(e.subject)}</b><span style="margin-left:auto">${fdate(e.t)}</span></header><span class="note">${esc(e.tpl||"Custom")} · Ready to send</span></div>`).join("")||'<div class="empty">No emails yet</div>');
+ if(dtab==="log")body=x.log.slice().sort((a,b)=>b.t-a.t).map(l=>`<div class="act"><div>${esc(l.text)}</div><time>${fdate(l.t)}</time></div>`).join("");
+ $("drawer").innerHTML=`<div class="dh"><div class="av" style="width:54px;height:54px;font-size:18px;background:${avc(x.name)}">${esc(ini(x.name))}</div><div><h2>${esc(x.name)}</h2><small>${esc(x.title)}</small><div style="margin-top:8px">${stagePill(x.stage)}</div></div><button class="x" id="dx" aria-label="Close">×</button></div>
+  ${A?`<div class="qa"><button class="btn gold sm" id="qMail">Email</button><button class="btn ghost sm" id="qIv">Book interview</button><button class="btn ghost sm" id="qTask">Add reminder</button></div>`:""}
+  <nav class="tabs">${tabs.map(([k,l])=>`<button class="tab ${dtab===k?"on":""}" data-t="${k}">${l}</button>`).join("")}</nav><div class="db">${body}</div>`;
+ const d=$("drawer"),on=(id,f)=>{const e=$(id);if(e)e.onclick=f};on("dx",closeD);
+ d.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{dtab=b.dataset.t;drawer()});
+ d.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>setStage(x.id,b.dataset.st));
+ d.querySelectorAll("[data-ev]").forEach(e=>e.onclick=()=>evDetail(e.dataset.ev));
+ d.querySelectorAll("[data-em]").forEach(e=>e.onclick=()=>emView(S.emails.find(m=>m.id===e.dataset.em)));
+ bindTasks(d);
+ on("qMail",()=>compose({rec:[{k:"c",id:x.id}]}));on("mlAdd",()=>compose({rec:[{k:"c",id:x.id}]}));
+ on("qIv",()=>evForm(null,{candId:x.id}));on("ivAdd",()=>evForm(null,{candId:x.id}));
+ on("qTask",()=>taskForm({candId:x.id}));on("tkAdd",()=>taskForm({candId:x.id}));
+ on("alC",()=>{x.alerts=!x.alerts;x.log.push({t:Date.now(),text:x.alerts?"Opted in to job alerts":"Opted out of job alerts"});save();drawer();render()});
+ on("erC",()=>eraseForm(x));
+ on("ntAdd",()=>{const t=$("nt").value.trim();if(!t)return;
+  x.notes.push({id:uid(),t:Date.now(),by:A?"You":client(S.role).contact+" ("+client(S.role).name+")",text:t,shared:A?$("ntS").checked:true});
+  x.log.push({t:Date.now(),text:A?"Note added":"Client feedback added"});save();drawer();render();toast("Note added")});
+ if($("cvIn"))$("cvIn").onchange=e=>cvUp(x,e.target.files[0]);
+ const dr=$("drop");if(dr){dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");cvUp(x,e.dataTransfer.files[0])}}
+ on("cvDel",()=>{const old=x.cv;x.cv=null;x.log.push({t:Date.now(),text:"CV removed"});save();drawer();render();toast("CV removed",()=>{x.cv=old;save();drawer();render()})});
+ if($("cvf")){try{const b=atob(x.cv.data.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);$("cvf").src=URL.createObjectURL(new Blob([u],{type:x.cv.type}))}catch(e){}}
+ on("edC",()=>candForm(x));}
+
+function cvUp(x,f){if(!f)return;if(f.size>3e6)return toast("That file is over 3 MB. Please compress it first.");
+ const r=new FileReader();r.onload=()=>{x.cv={name:f.name,type:f.type,size:f.size,data:r.result,t:Date.now()};x.log.push({t:Date.now(),text:"CV uploaded: "+f.name});save();
+  toast(persisted?"CV uploaded":"CV attached for this session only (too large for browser storage)");drawer();render()};r.readAsDataURL(f)}
+
+/* ---------- modals ---------- */
+function modal(html,onSave,saveLabel="Save",extra=""){$("mbox").innerHTML=html+`<div class="row2" style="justify-content:flex-end;margin-top:20px">${extra}<button class="btn ghost" id="mC">Cancel</button>${onSave?`<button class="btn" id="mS">${saveLabel}</button>`:""}</div>`;
+ $("modal").classList.add("on");$("scrim").classList.add("on");$("mC").onclick=closeM;if(onSave)$("mS").onclick=()=>{if(onSave()!==false)closeM()};setTimeout(()=>$("mbox").querySelector("input:not([type=checkbox]),select,textarea")?.focus(),50)}
+function closeM(){$("modal").classList.remove("on");if(!openId)$("scrim").classList.remove("on")}
+const val=id=>$(id).value.trim();
+const candOpts=sel=>live().map(c=>`<option value="${c.id}" ${c.id===sel?"selected":""}>${esc(c.name)}</option>`).join("");
+const jobOpts=sel=>S.jobs.map(j=>`<option value="${j.id}" ${j.id===sel?"selected":""}>${esc(j.title)} · ${esc(client(j.clientId)?.name)}</option>`).join("");
+
+function candForm(x){const e=!!x;x=x||{name:"",title:"",email:"",phone:"",location:"",salary:"",notice:"",source:"LinkedIn",skills:[],rating:3,jobId:S.jobs[0]?.id,stage:"Sourced"};
+ modal(`<h2>${e?"Edit candidate":"Add candidate"}</h2><p class="note sub">Fields marked with consent are required by UK GDPR before you store anyone's details.</p><div class="fld">
+ <label>Full name<input id="fN" value="${esc(x.name)}"></label><label>Current role<input id="fT" value="${esc(x.title)}"></label>
+ <label>Email<input id="fE" type="email" value="${esc(x.email)}"></label><label>Phone<input id="fP" value="${esc(x.phone)}"></label>
+ <label>Location<input id="fL" value="${esc(x.location)}"></label><label>Salary expectation<input id="fSal" value="${esc(x.salary)}"></label>
+ <label>Notice period<input id="fNo" value="${esc(x.notice)}"></label><label>Source<select id="fSo">${["LinkedIn","Referral","Job board","Website","Headhunted"].map(s=>`<option ${s===x.source?"selected":""}>${s}</option>`).join("")}</select></label>
+ <label>Job<select id="fJ">${jobOpts(x.jobId)}</select></label>
+ <label>Rating<select id="fR">${[1,2,3,4,5].map(n=>`<option ${n==x.rating?"selected":""}>${n}</option>`).join("")}</select></label>
+ <label class="w">Skills (comma separated)<input id="fSk" value="${esc(x.skills.join(", "))}"></label>
+ ${e?"":`<label class="w ck"><input type="checkbox" id="fC"> Candidate has consented to their data being stored (GDPR)</label><label class="w ck"><input type="checkbox" id="fA"> Candidate wants to receive job alerts</label>`}</div>`,()=>{
+  if(!val("fN")){$("fN").focus();return false}if(!e&&!$("fC").checked){toast("Please confirm GDPR consent first");return false}
+  Object.assign(x,{name:val("fN"),title:val("fT"),email:val("fE"),phone:val("fP"),location:val("fL"),salary:val("fSal"),notice:val("fNo"),source:$("fSo").value,jobId:$("fJ").value,rating:+$("fR").value,skills:val("fSk").split(",").map(s=>s.trim()).filter(Boolean)});
+  if(!e){Object.assign(x,{id:uid(),added:Date.now(),stageT:Date.now(),consent:Date.now(),alerts:$("fA").checked,cv:null,notes:[],log:[{t:Date.now(),text:"Candidate added from "+x.source}]});S.cands.unshift(x);save();render();openC(x.id);dtab="cv";drawer()}
+  else{x.log.push({t:Date.now(),text:"Details updated"});save();render();drawer()}})}
+function jobForm(){modal(`<h2>New job</h2><div class="fld"><label class="w">Job title<input id="jT"></label><label>Client<select id="jC">${S.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label>
+ <label>Sector<select id="jSe">${SECTORS.map(s=>`<option>${s}</option>`).join("")}</select></label><label>Location<input id="jL"></label><label>Salary<input id="jS" placeholder="£50–60k"></label><label>Status<select id="jSt"><option>Open</option><option>On hold</option><option>Filled</option></select></label>
+ <label class="w ck"><input type="checkbox" id="jAl" checked> Email this role to matching job-alert subscribers next</label></div>`,()=>{
+ if(!val("jT"))return false;const j={id:uid(),title:val("jT"),clientId:$("jC").value,sector:$("jSe").value,location:val("jL"),salary:val("jS"),status:$("jSt").value};S.jobs.push(j);save();render();toast("Job created");
+ if($("jAl").checked)setTimeout(()=>alertCompose(j.id),300)})}
+function clientForm(){modal(`<h2>New client</h2><div class="fld"><label class="w">Company name<input id="cN"></label><label>Sector<input id="cS"></label><label>Contact name<input id="cC"></label><label class="w">Contact email<input id="cE" type="email"></label></div>`,()=>{
+ if(!val("cN"))return false;S.clients.push({id:uid(),name:val("cN"),sector:val("cS"),contact:val("cC")||"Hiring manager",email:val("cE")});save();render();toast("Client added")})}
+
+/* calendar events */
+function evForm(e,pre={}){const ed=!!e;const cId=e?.candId||pre.candId||live()[0]?.id;const t=e?.t||(pre.date?parseDT(pre.date,"10:00"):at(1,10));
+ modal(`<h2>${ed?"Edit interview":"Book interview"}</h2><p class="note sub">Interviews are logged against the candidate and job, and show in the client's portal.</p><div class="fld">
+ <label>Candidate<select id="vC">${candOpts(cId)}</select></label><label>Job<select id="vJ">${jobOpts(e?.jobId||cand(cId)?.jobId)}</select></label>
+ <label>Date<input id="vD" type="date" value="${dIn(t)}"></label><label>Time<input id="vT" type="time" value="${tIn(t)}"></label>
+ <label>Length<select id="vL">${[30,45,60,90,120].map(n=>`<option value="${n}" ${n==(e?.dur||60)?"selected":""}>${n} minutes</option>`).join("")}</select></label>
+ <label>Type<select id="vY">${["Video call","In person","Phone"].map(s=>`<option ${s===e?.type?"selected":""}>${s}</option>`).join("")}</select></label>
+ <label>Interviewer<input id="vW" value="${esc(e?.with||client(job(cand(cId)?.jobId)?.clientId)?.contact||"")}"></label><label>Location or link<input id="vLo" value="${esc(e?.loc||"")}"></label>
+ <label class="w">Notes<textarea id="vN" style="min-height:60px">${esc(e?.notes||"")}</textarea></label>
+ ${ed?"":`<label class="w ck"><input type="checkbox" id="vS" checked> Move candidate to Interview stage</label><label class="w ck"><input type="checkbox" id="vM" checked> Write the interview invitation email next</label>`}</div>`,()=>{
+  const d=$("vD").value,tm=$("vT").value;if(!d||!tm){toast("Pick a date and time");return false}
+  const o={candId:$("vC").value,jobId:$("vJ").value,t:parseDT(d,tm),dur:+$("vL").value,type:$("vY").value,with:val("vW"),loc:val("vLo"),notes:val("vN")};
+  const c=cand(o.candId);
+  if(ed){Object.assign(e,o);c.log.push({t:Date.now(),text:`Interview moved to ${fday(o.t)} ${ftime(o.t)}`})}
+  else{const ev={id:uid(),...o};S.events.push(ev);c.log.push({t:Date.now(),text:`Interview booked for ${fday(o.t)} ${ftime(o.t)} (${job(o.jobId)?.title})`});
+   if($("vS").checked&&c.stage!=="Interview"){c.stage="Interview";c.stageT=Date.now()}
+   if($("vM").checked)setTimeout(()=>compose({rec:[{k:"c",id:c.id}],tplId:"t1",evId:ev.id}),300)}
+  runRules();save();render();if(openId)drawer();toast(ed?"Interview updated":"Interview booked")},ed?"Save":"Book")}
+function evDetail(id){const e=S.events.find(x=>x.id===id);if(!e)return;const c=cand(e.candId),j=job(e.jobId),A=isAdmin();
+ modal(`<h2>${esc(c?.name||"Candidate")}</h2><p class="note sub">${esc(j?.title||"")} · ${esc(client(j?.clientId)?.name||"")}</p>
+ <div class="kv"><div><small>When</small><b>${fday(e.t)}, ${ftime(e.t)}</b></div><div><small>Length</small><b>${e.dur} minutes</b></div><div><small>Type</small><b>${esc(e.type)}</b></div><div><small>Interviewer</small><b>${esc(e.with||"—")}</b></div>
+ <div style="grid-column:1/-1"><small>Location or link</small><b>${esc(e.loc||"—")}</b></div>${e.notes?`<div style="grid-column:1/-1"><small>Notes</small><b>${esc(e.notes)}</b></div>`:""}</div>`,null,"",
+ A?`<button class="btn warn" id="eDel" style="margin-right:auto">Cancel interview</button><button class="btn ghost" id="eEd">Edit</button><button class="btn gold" id="eMl">Email invite</button>`:"");
+ if(A){$("eEd").onclick=()=>evForm(e);$("eMl").onclick=()=>compose({rec:[{k:"c",id:e.candId}],tplId:"t1",evId:e.id});
+  $("eDel").onclick=()=>{const i=S.events.indexOf(e);S.events.splice(i,1);c?.log.push({t:Date.now(),text:"Interview on "+fday(e.t)+" cancelled"});save();closeM();render();if(openId)drawer();toast("Interview cancelled",()=>{S.events.splice(i,0,e);c?.log.pop();save();render()})}}}
+
+/* tasks */
+function taskForm(pre={}){modal(`<h2>New task or reminder</h2><div class="fld"><label class="w">What needs doing?<input id="kT" placeholder="e.g. Chase for references"></label>
+ <label>Due<input id="kD" type="date" value="${dIn(T0()+day)}"></label><label>Priority<select id="kP"><option>Normal</option><option>High</option><option>Low</option></select></label>
+ <label class="w">Linked candidate (optional)<select id="kC"><option value="">None</option>${candOpts(pre.candId)}</select></label></div>`,()=>{
+ if(!val("kT"))return false;S.tasks.push({id:uid(),title:val("kT"),due:parseDT($("kD").value||dIn(T0())),pri:$("kP").value,candId:$("kC").value||null,done:false,created:Date.now()});save();render();if(openId)drawer();toast("Task added")},"Add task")}
+
+/* ---------- email + mail merge ---------- */
+function ctx(r,o={}){const A=S.brand.name;let c,j,first,full,email;
+ if(r.k==="c"){c=cand(r.id);j=job(o.jobId||c.jobId);full=c.name;email=c.email}else{const s=S.subs.find(x=>x.id===r.id);full=s.name;email=s.email;j=job(o.jobId)}
+ first=full.split(" ")[0];const ev=o.evId?S.events.find(e=>e.id===o.evId):(c&&S.events.filter(e=>e.candId===c.id&&e.t>Date.now()).sort((a,b)=>a.t-b.t)[0]);
+ return{first_name:first,full_name:full,email,job_title:j?.title||"the role",job_location:j?.location||"",job_salary:j?.salary||"",client:client(j?.clientId)?.name||"our client",agency:A,
+  interview_date:ev?fday(ev.t):"(date to be confirmed)",interview_time:ev?ftime(ev.t):"",interview_location:ev?(ev.type+(ev.loc?" · "+ev.loc:"")):"",retention_months:S.settings.retention,date:fdate(Date.now()),
+  unsubscribe:"To stop job alerts, reply UNSUBSCRIBE."}}
+const merge=(s,c)=>String(s).replace(/\{\{(\w+)\}\}/g,(m,k)=>c[k]??m);
+const FIELDS=["first_name","full_name","job_title","job_location","job_salary","client","interview_date","interview_time","interview_location","agency","retention_months","date","unsubscribe"];
+function recOk(r,kind){if(kind!=="Marketing")return true;if(r.k==="s")return S.subs.find(x=>x.id===r.id)?.status==="Subscribed";return!!cand(r.id)?.alerts}
+function compose(o){const t=S.tpls.find(x=>x.id===(o.tplId||"t2"))||S.tpls[0];comp={rec:o.rec||[],tplId:t.id,subject:t.subject,body:t.body,jobId:o.jobId,evId:o.evId,i:0};drawCompose()}
+function drawCompose(){const c=comp,t=S.tpls.find(x=>x.id===c.tplId),kind=t?.kind||"Candidate";
+ const ok=c.rec.filter(r=>recOk(r,kind)),skip=c.rec.length-ok.length;c.i=Math.min(c.i,Math.max(0,ok.length-1));
+ const r=ok[c.i],cx=r&&ctx(r,c),one=ok.length===1;
+ const names=c.rec.map(r=>r.k==="c"?cand(r.id)?.name:S.subs.find(s=>s.id===r.id)?.name);
+ modal(`<h2>${c.rec.length>1?"Mail merge":"New email"}</h2><p class="note sub">From ${esc(S.brand.name)} &lt;${esc(S.brand.email)}&gt;</p>
+ <div class="fld"><label class="w">To<div class="row2"><span style="flex:1;color:var(--ink);font-weight:500">${c.rec.length?esc(names.slice(0,4).join(", "))+(names.length>4?` and ${names.length-4} more`:""):"No recipients yet"}</span><select id="cAddR" style="max-width:200px" aria-label="Add recipient"><option value="">+ Add candidate</option>${candOpts()}</select></div></label>
+ <label>Template<select id="cTpl">${S.tpls.map(x=>`<option value="${x.id}" ${x.id===c.tplId?"selected":""}>${esc(x.name)} (${esc(x.kind)})</option>`).join("")}</select></label>
+ <label>About job<select id="cJob"><option value="">Candidate's own job</option>${jobOpts(c.jobId)}</select></label>
+ <label class="w">Subject<input id="cSub" value="${esc(c.subject)}"></label>
+ <label class="w">Message<textarea id="cBody" style="min-height:170px">${esc(c.body)}</textarea></label></div>
+ <div class="mf" aria-label="Merge fields">${FIELDS.map(f=>`<button type="button" data-mf="${f}">{{${f}}}</button>`).join("")}</div>
+ ${skip?`<p class="note" style="color:var(--red)">${skip} recipient${skip>1?"s are":" is"} not opted in to marketing emails and will be skipped.</p>`:""}
+ ${r?`<div class="row2" style="margin:14px 0 6px"><b style="font-size:14px">Preview for ${esc(cx.full_name)}</b>${ok.length>1?`<span class="note">${c.i+1} of ${ok.length}</span><button class="btn ghost sm" id="pPrev" aria-label="Previous recipient">‹</button><button class="btn ghost sm" id="pNext" aria-label="Next recipient">›</button>`:""}</div>
+ <div class="prev"><b>${esc(merge(c.subject,cx))}</b>${esc(merge(c.body,cx))}</div>`:""}`,
+ ok.length?()=>{queue(ok,t);}:null,`Save ${ok.length} email${ok.length===1?"":"s"}`,
+ one?`<a class="btn ghost" style="margin-right:auto" href="mailto:${encodeURIComponent(cx.email)}?subject=${encodeURIComponent(merge(c.subject,cx))}&body=${encodeURIComponent(merge(c.body,cx))}" target="_blank" rel="noopener">Open in your email app</a><button class="btn ghost" id="cCopy">Copy</button>`:"");
+ const sync=()=>{c.subject=$("cSub").value;c.body=$("cBody").value};
+ $("cTpl").onchange=e=>{sync();const n=S.tpls.find(x=>x.id===e.target.value);c.tplId=n.id;c.subject=n.subject;c.body=n.body;drawCompose()};
+ $("cJob").onchange=e=>{sync();c.jobId=e.target.value||undefined;drawCompose()};
+ $("cAddR").onchange=e=>{sync();if(e.target.value&&!c.rec.some(r=>r.id===e.target.value))c.rec.push({k:"c",id:e.target.value});drawCompose()};
+ $("mbox").querySelectorAll("[data-mf]").forEach(b=>b.onclick=()=>{const ta=$("cBody"),p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+"{{"+b.dataset.mf+"}}"+ta.value.slice(p);sync();ta.focus()});
+ ["cSub","cBody"].forEach(id=>$(id).onchange=()=>{sync();drawCompose()});
+ if($("pPrev"))$("pPrev").onclick=()=>{sync();c.i=(c.i-1+ok.length)%ok.length;drawCompose()};
+ if($("pNext"))$("pNext").onclick=()=>{sync();c.i=(c.i+1)%ok.length;drawCompose()};
+ if($("cCopy"))$("cCopy").onclick=async()=>{sync();try{await navigator.clipboard.writeText(merge(c.subject,cx)+"\n\n"+merge(c.body,cx));toast("Copied to clipboard")}catch(e){toast("Copy isn't allowed here; select the preview text instead")}};
+ const ms=$("mS");if(ms){const f=ms.onclick;ms.onclick=()=>{sync();f()}}}
+function queue(ok,t){const c=comp,now=Date.now();
+ ok.forEach(r=>{const cx=ctx(r,c);const e={id:uid(),t:now,to:cx.email,toName:cx.full_name,subject:merge(c.subject,cx),body:merge(c.body,cx),tpl:t?.name,status:"Queued"};
+  if(r.k==="c"){e.candId=r.id;const k=cand(r.id);k.log.push({t:now,text:"Email: "+e.subject});if(t?.id==="t6")k.retT=now}else e.subId=r.id;S.emails.push(e)});
+ if(t?.id==="t6")S.tasks.forEach(k=>{if(k.auto?.startsWith("ret:")&&ok.some(r=>r.id===k.candId))k.done=true});
+ sel.clear();save();render();if(openId)drawer();toast(`${ok.length} email${ok.length===1?"":"s"} saved to your outbox`);if(c.after)c.after()}
+function emView(e){if(!e)return;modal(`<h2>${esc(e.subject)}</h2><p class="note sub">To ${esc(e.toName)} &lt;${esc(e.to)}&gt; · ${fdate(e.t)} · ${esc(e.tpl||"Custom")}</p><div class="prev">${esc(e.body||"(No body saved)")}</div>`,null,"",
+ `<a class="btn ghost" style="margin-right:auto" href="mailto:${encodeURIComponent(e.to)}?subject=${encodeURIComponent(e.subject)}&body=${encodeURIComponent(e.body)}" target="_blank" rel="noopener">Open in your email app</a>`)}
+function tplForm(t){const ed=!!t;t=t||{name:"",kind:"Candidate",subject:"",body:"Hi {{first_name}},\n\n\n\nBest wishes,\n{{agency}}"};
+ modal(`<h2>${ed?"Edit template":"New template"}</h2><div class="fld"><label>Name<input id="pN" value="${esc(t.name)}"></label><label>Type<select id="pK">${["Candidate","Client","Marketing","GDPR"].map(k=>`<option ${k===t.kind?"selected":""}>${k}</option>`).join("")}</select></label>
+ <label class="w">Subject<input id="pS" value="${esc(t.subject)}"></label><label class="w">Message<textarea id="pB" style="min-height:220px">${esc(t.body)}</textarea></label></div>
+ <div class="mf">${FIELDS.map(f=>`<button type="button" data-pf="${f}">{{${f}}}</button>`).join("")}</div><p class="note">Marketing templates only go to people who've opted in to job alerts.</p>`,()=>{
+  if(!val("pN"))return false;Object.assign(t,{name:val("pN"),kind:$("pK").value,subject:val("pS"),body:$("pB").value});if(!ed)S.tpls.push({id:uid(),...t});save();render();toast("Template saved")},"Save template",
+  ed&&!TPLS.some(x=>x.id===t.id)?`<button class="btn warn" id="pDel" style="margin-right:auto">Delete</button>`:"");
+ $("mbox").querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{const ta=$("pB"),p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+"{{"+b.dataset.pf+"}}"+ta.value.slice(p);ta.focus()});
+ if($("pDel"))$("pDel").onclick=()=>{S.tpls.splice(S.tpls.indexOf(t),1);save();closeM();render();toast("Template deleted")}}
+
+/* job alerts */
+function alertPick(){const js=S.jobs.filter(j=>j.status==="Open");modal(`<h2>Send a job alert</h2><p class="note sub">Pick a role. It goes to subscribers interested in that sector, plus candidates who've opted in.</p>
+ <div class="fld"><label class="w">Role<select id="aJ">${js.map(j=>`<option value="${j.id}">${esc(j.title)} · ${esc(j.location)}</option>`).join("")}</select></label></div>`,()=>{const id=$("aJ").value;setTimeout(()=>alertCompose(id),250)},"Next")}
+function alertCompose(jobId){const j=job(jobId);const rec=[...S.subs.filter(s=>s.status==="Subscribed"&&(!j.sector||s.interests.includes(j.sector))).map(s=>({k:"s",id:s.id})),
+ ...live().filter(c=>c.alerts&&job(c.jobId)?.sector===j.sector&&c.jobId!==j.id).map(c=>({k:"c",id:c.id}))];
+ if(!rec.length)return toast("No opted-in subscribers match "+(j.sector||"this role")+" yet");compose({rec,tplId:"t5",jobId})}
+
+/* ---------- job advert builder ---------- */
+const BENEFITS=["25 days holiday plus bank holidays","Hybrid working","Enhanced pension","Private healthcare","Annual bonus","Flexible hours","Professional qualifications funded","Cycle to work scheme","Life assurance","Clear progression path"];
+const FLAGS=[[/\b(rock ?star|ninja|guru|wizard)\b/i,"Jargon like 'rockstar' or 'ninja' puts many applicants off"],[/\b(young|youthful|energetic|digital native|recent graduates? only)\b/i,"Age-coded wording ('young', 'energetic', 'digital native') can breach the Equality Act"],
+ [/\bnative (english|speaker)\b/i,"Say 'fluent English' rather than 'native speaker'"],[/\b(he|she|his|him)\b/i,"Use 'you' or 'they' rather than gendered pronouns"],[/\b(manpower|chairman|salesman)\b/i,"Swap gendered terms for neutral ones (staff, chair, salesperson)"],[/\b(aggressive|dominant|fearless)\b/i,"Words like 'aggressive' or 'dominant' skew applicants; try 'ambitious' or 'confident'"],[/\b(able[- ]bodied|fit and healthy)\b/i,"Avoid wording that excludes disabled applicants unless it's a genuine requirement"]];
+const STARTER={Finance:[["Own monthly reporting, forecasting and variance analysis","Build and maintain financial models to support key decisions","Partner with budget holders across the business","Present clear, commercial insight to senior stakeholders"],["A recognised accounting qualification (ACA, ACCA or CIMA) or equivalent experience","Strong Excel and financial modelling skills","Confidence explaining numbers to non-finance colleagues","A curious, improvement-minded approach"]],
+ Healthcare:[["Lead day-to-day operations and keep services running smoothly","Manage, support and develop the team","Maintain CQC compliance and governance standards","Work closely with clinical leads to improve patient experience"],["Experience managing people in a healthcare or regulated setting","A working knowledge of CQC standards","Calm, organised and great with people","Strong IT and reporting skills"]],
+ Creative:[["Design end-to-end experiences from research to polished UI","Contribute to and grow the design system","Run user research and turn findings into improvements","Collaborate closely with product and engineering"],["A portfolio showing strong product thinking and visual craft","Expert Figma skills","Experience testing designs with real users","Clear communicator who enjoys feedback"]],
+ Technology:[["Build and ship well-tested features","Review code and support teammates","Help shape architecture and technical direction","Improve reliability and performance"],["Strong commercial experience in the core stack","Good testing habits","Clear written and verbal communication","Enjoys solving problems as part of a team"]],
+ Operations:[["Run day-to-day operations and hit service targets","Improve processes and remove bottlenecks","Manage suppliers and budgets","Report on performance to leadership"],["Proven operations or process improvement experience","Strong organisational skills","Comfortable with data and reporting","A natural problem solver"]]};
+let adJob=null,adTab="preview",adT;
+function adOf(j){if(!j.ad)j.ad={headline:j.title,location:j.location,salary:j.salary,summary:"",resp:"",reqs:"",benefits:"",type:"Permanent",hours:"Full time",closing:"",apply:S.brand.email,status:"Draft",confidential:false,ref:"REF-"+String(j.id).toUpperCase().slice(-4),updated:Date.now(),channels:{}};return j.ad}
+const lines=s=>String(s||"").split("\n").map(x=>x.replace(/^\s*[-•*]\s*/,"").trim()).filter(Boolean);
+const wc=s=>(String(s).match(/\S+/g)||[]).length;
+const coName=j=>adOf(j).confidential?`Confidential ${(j.sector||"").toLowerCase()} client`:(client(j.clientId)?.name||"");
+const closeTxt=a=>a.closing?fdate(parseDT(a.closing)):"";
+const SECS=[["resp","What you'll do"],["reqs","What you'll bring"],["benefits","What's on offer"]];
+function adPreview(j){const a=adOf(j);
+ return `<article class="adv"><header><span>${esc(S.brand.name)} · ${esc(coName(j))}</span><h2>${esc(a.headline||j.title)}</h2><div class="meta">${[a.location,a.salary,a.type,a.hours,a.closing&&"Closes "+closeTxt(a)].filter(Boolean).map(x=>`<span class="pill">${esc(x)}</span>`).join("")}</div></header>
+ <div class="advb">${a.summary?`<p class="lead">${esc(a.summary).replace(/\n/g,"<br>")}</p>`:'<p class="note">Write a summary to introduce the role.</p>'}
+ ${SECS.map(([k,h])=>lines(a[k]).length?`<h3>${h}</h3><ul>${lines(a[k]).map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:"").join("")}
+ <div class="apply"><b>How to apply</b><br>Send your CV to ${esc(a.apply||"—")}${a.closing?` by ${closeTxt(a)}`:""}, quoting ${esc(a.ref)}.</div></div></article>`}
+function adText(j){const a=adOf(j);return [a.headline||j.title,[a.location,a.salary,a.type,a.hours].filter(Boolean).join(" | "),coName(j),"",a.summary,
+ ...SECS.flatMap(([k,h])=>lines(a[k]).length?["",h.toUpperCase(),...lines(a[k]).map(l=>"• "+l)]:[]),"","HOW TO APPLY",`Send your CV to ${a.apply}${a.closing?" by "+closeTxt(a):""}, quoting ${a.ref}.`].join("\n").replace(/\n{3,}/g,"\n\n")}
+function adHtml(j){const a=adOf(j),e=esc;return `<article class="job-advert" data-ref="${e(a.ref)}">\n  <h1>${e(a.headline||j.title)}</h1>\n  <p class="job-meta">${[a.location,a.salary,a.type,a.hours].filter(Boolean).map(e).join(" · ")}</p>\n  <p>${e(a.summary)}</p>\n`+
+ SECS.map(([k,h])=>lines(a[k]).length?`  <h2>${h}</h2>\n  <ul>\n${lines(a[k]).map(l=>`    <li>${e(l)}</li>`).join("\n")}\n  </ul>\n`:"").join("")+`  <p class="job-apply">Send your CV to <a href="mailto:${e(a.apply)}">${e(a.apply)}</a>${a.closing?" by "+closeTxt(a):""}, quoting ${e(a.ref)}.</p>\n</article>`}
+function salaryRange(s){const n=(String(s).match(/\d+(?:\.\d+)?/g)||[]).map(Number);if(!n.length)return null;const k=/k/i.test(s);const v=n.map(x=>k&&x<1000?x*1000:x);return{min:v[0],max:v[1]||v[0]}}
+function adJson(j){const a=adOf(j),sr=salaryRange(a.salary),remote=/remote/i.test(a.location||"");
+ const o={"@context":"https://schema.org","@type":"JobPosting",identifier:{"@type":"PropertyValue",name:S.brand.name,value:a.ref},title:a.headline||j.title,description:adHtml(j),
+  datePosted:dIn(a.posted||a.updated),...(a.closing?{validThrough:a.closing+"T23:59"}:{}),employmentType:({Permanent:"FULL_TIME",Contract:"CONTRACTOR","Fixed-term":"TEMPORARY",Temporary:"TEMPORARY"}[a.type]||"OTHER")+(a.hours==="Part time"?"":""),
+  ...(a.hours==="Part time"?{employmentType:"PART_TIME"}:{}),hiringOrganization:{"@type":"Organization",name:a.confidential?S.brand.name:coName(j)},
+  ...(remote?{jobLocationType:"TELECOMMUTE",applicantLocationRequirements:{"@type":"Country",name:"GB"}}:{jobLocation:{"@type":"Place",address:{"@type":"PostalAddress",addressLocality:String(a.location||"").replace(/^hybrid\s*·\s*/i,""),addressCountry:"GB"}}}),
+  ...(sr?{baseSalary:{"@type":"MonetaryAmount",currency:"GBP",value:{"@type":"QuantitativeValue",minValue:sr.min,maxValue:sr.max,unitText:"YEAR"}}}:{}),industry:j.sector||undefined,
+  applicationContact:{"@type":"ContactPoint",email:a.apply},x_crm:{jobId:j.id,clientId:j.clientId,status:a.status,updated:new Date(a.updated).toISOString()}};
+ return JSON.stringify(o,null,2)}
+function adChecks(j){const a=adOf(j),all=[a.headline,a.summary,a.resp,a.reqs,a.benefits].join("\n"),w=wc(all);
+ const c=[[!!salaryRange(a.salary),"Salary or range included"],[!!a.closing,"Closing date set"],[!!a.apply,"How to apply is clear"],[wc(a.summary)>=25,"Summary is at least 25 words"],
+  [lines(a.resp).length>=3,"At least 3 responsibilities"],[lines(a.reqs).length>=3&&lines(a.reqs).length<=8,"3 to 8 requirements (long lists deter applicants)"],[lines(a.benefits).length>=3,"At least 3 benefits"],[w>=150&&w<=700,`Length is ${w} words (aim for 150–700)`]];
+ const fl=FLAGS.filter(([r])=>r.test(all)).map(([,m])=>[false,m]);return [...c,...(fl.length?fl:[[true,"No exclusionary or biased wording spotted"]])]}
+const CHANNELS=[["careers","Your careers page","Embed the HTML, or read the JSON feed"],["google","Google for Jobs","Uses the JSON feed (schema.org JobPosting)"],["linkedin","LinkedIn","Job posting via LinkedIn Talent Solutions"],["indeed","Indeed","XML feed or Indeed Apply"],["reed","Reed","Reed recruiter API"],["totaljobs","Totaljobs / StepStone","Multiposting feed"],["cvlib","CV-Library","Recruiter posting API"]];
+V.adverts=function(){const js=S.jobs;if(!adJob||!job(adJob))adJob=js[0]?.id;const j=job(adJob);if(!j)return '<div class="empty">Create a job first.</div>';const a=adOf(j);
+ return `<div class="filters"><select id="adSel" aria-label="Choose job">${js.map(x=>`<option value="${x.id}" ${x.id===adJob?"selected":""}>${esc(x.title)} · ${esc(client(x.clientId)?.name)}${x.ad?" · "+x.ad.status:""}</option>`).join("")}</select>
+ <span class="pill ${a.status==="Live"?"g":"y"}">${a.status}</span><span class="note">Saved ${ago(a.updated)}</span>
+ <div class="row2" style="margin-left:auto"><button class="btn gold sm" id="adUp">Upload job spec</button><button class="btn ghost sm" id="adStart">Fill starter draft</button><button class="btn ghost sm" id="adAlert">Send as job alert</button><button class="btn ${a.status==="Live"?"ghost":"gold"} sm" id="adLive">${a.status==="Live"?"Back to draft":"Mark as live"}</button></div></div>
+ <div class="card sec aibox" id="aiBox"></div>
+ <div class="grid2 adg"><div class="card sec"><h2>Advert content</h2><div class="fld" id="adForm">
+ <label class="w">Headline<input data-af="headline" value="${esc(a.headline)}"></label>
+ <label>Location<input data-af="location" value="${esc(a.location)}"></label><label>Salary<input data-af="salary" value="${esc(a.salary)}" placeholder="£50–60k"></label>
+ <label>Contract<select data-af="type">${["Permanent","Contract","Fixed-term","Temporary"].map(x=>`<option ${x===a.type?"selected":""}>${x}</option>`).join("")}</select></label>
+ <label>Hours<select data-af="hours">${["Full time","Part time","Flexible"].map(x=>`<option ${x===a.hours?"selected":""}>${x}</option>`).join("")}</select></label>
+ <label>Closing date<input type="date" data-af="closing" value="${esc(a.closing)}"></label><label>Reference<input data-af="ref" value="${esc(a.ref)}"></label>
+ <label class="w">How to apply (email or link)<input data-af="apply" value="${esc(a.apply)}"></label>
+ <label class="w ck"><input type="checkbox" data-af="confidential" ${a.confidential?"checked":""}> Confidential search: hide the client's name</label>
+ <label class="w">Summary<textarea data-af="summary" style="min-height:110px" placeholder="Two or three sentences on the company, the team and why this role matters.">${esc(a.summary)}</textarea></label>
+ <label class="w"><span>Responsibilities <span style="font-weight:400">· one per line</span></span><textarea data-af="resp" style="min-height:120px">${esc(a.resp)}</textarea></label>
+ <label class="w"><span>Requirements <span style="font-weight:400">· one per line</span></span><textarea data-af="reqs" style="min-height:120px">${esc(a.reqs)}</textarea></label>
+ <label class="w"><span>Benefits <span style="font-weight:400">· one per line</span></span><textarea data-af="benefits" id="adBen" style="min-height:110px">${esc(a.benefits)}</textarea></label></div>
+ <div class="mf" aria-label="Quick-add benefits">${BENEFITS.map(b=>`<button type="button" data-bq="${esc(b)}">+ ${esc(b)}</button>`).join("")}</div></div>
+ <div class="card adpane"><div class="calh"><div class="seg">${[["preview","Preview"],["text","Plain text"],["html","Website HTML"],["json","JSON feed"]].map(([k,l])=>`<button class="${adTab===k?"on":""}" data-at="${k}">${l}</button>`).join("")}</div><button class="btn ghost sm" id="adCopy">Copy</button></div><div id="adOut" class="adout"></div></div></div>
+ <div class="grid2" style="margin-top:14px"><div class="card sec"><h2>Advert checks</h2><div id="adChk"></div></div>
+ <div class="card sec"><h2>Where it can go</h2><p class="note" style="margin-top:-6px">Each advert is stored in a standard structure (the JSON feed), which is the format job boards and Google for Jobs read. These connections switch on in the live version.</p>
+ ${CHANNELS.map(([k,n,d])=>`<div class="chan"><div style="flex:1"><b>${n}</b><div class="note">${d}</div></div><span class="pill">Not connected</span></div>`).join("")}</div></div>`};
+function adOut(){const j=job(adJob);if(!j||!$("adOut"))return;const o=$("adOut");
+ o.innerHTML=adTab==="preview"?adPreview(j):`<pre>${esc(adTab==="text"?adText(j):adTab==="html"?adHtml(j):adJson(j))}</pre>`;
+ $("adChk").innerHTML=adChecks(j).map(([ok,l])=>`<div class="chk"><i class="${ok?"ok":"no"}">${ok?"✓":"!"}</i><span>${esc(l)}</span></div>`).join("")}
+function bindAdverts(m){if(view!=="adverts")return;const j=job(adJob);if(!j)return;const a=adOf(j);adOut();drawAi();
+ $("adSel").onchange=e=>{adJob=e.target.value;render()};
+ m.querySelectorAll("[data-af]").forEach(el=>el.oninput=el.onchange=()=>{a[el.dataset.af]=el.type==="checkbox"?el.checked:el.value;a.updated=Date.now();adOut();clearTimeout(adT);adT=setTimeout(save,400)});
+ m.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{adTab=b.dataset.at;m.querySelectorAll("[data-at]").forEach(x=>x.classList.toggle("on",x===b));adOut()});
+ m.querySelectorAll("[data-bq]").forEach(b=>b.onclick=()=>{const ta=$("adBen");if(lines(ta.value).includes(b.dataset.bq))return;ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+b.dataset.bq;ta.oninput()});
+ $("adCopy").onclick=async()=>{const t=adTab==="html"?adHtml(j):adTab==="json"?adJson(j):adText(j);try{await navigator.clipboard.writeText(t);toast("Copied "+({preview:"advert text",text:"plain text",html:"HTML",json:"JSON feed"}[adTab]))}catch(e){toast("Copy isn't allowed here; select the text instead")}};
+ $("adLive").onclick=()=>{a.status=a.status==="Live"?"Draft":"Live";if(a.status==="Live")a.posted=Date.now();a.updated=Date.now();save();render();toast(a.status==="Live"?"Advert marked as live":"Advert moved back to draft")};
+ $("adAlert").onclick=()=>alertCompose(j.id);
+ $("adUp").onclick=()=>specUpload("");
+ $("adStart").onclick=()=>{const st=STARTER[j.sector]||STARTER.Operations;let n=0;
+  if(!a.summary.trim()){a.summary=`${a.confidential?"Our client":coName(j)} is looking for a ${a.headline||j.title} to join a friendly, growing team${/remote/i.test(a.location||"")?", working remotely":a.location?" in "+a.location:""}. You'll play a key part in how the team performs, with real ownership from day one and support to keep developing your career.`;n++}
+  if(!a.resp.trim()){a.resp=st[0].join("\n");n++}if(!a.reqs.trim()){a.reqs=st[1].join("\n");n++}if(!a.benefits.trim()){a.benefits=BENEFITS.slice(0,4).join("\n");n++}
+  if(!a.closing){a.closing=dIn(T0()+28*day);n++}a.updated=Date.now();save();render();toast(n?"Starter text added to empty sections. Edit it to fit the role.":"Every section already has content")}}
+
+/* ---------- AI job spec checker (asks Claude via the page's sample capability) ---------- */
+let aiS=null,aiReady=false,aiImgOk=false,aiMode="spec",aiBusy=false,aiRes={},aiSpec="",aiTone="Professional",aiErr="",aiCtl=null,aiImg=null,aiFile="",aiReading=false,aiTarget="";
+(async()=>{try{aiS=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){aiS=null}
+ try{aiImgOk=!!(aiS&&aiS.limits&&(await aiS.limits()).images)}catch(e){}aiReady=true;if(view==="adverts")drawAi()})();
+const AI_BASE="You are an expert UK recruitment copywriter and compliance reviewer working for a recruitment agency. Use UK English. Apply the Equality Act 2010 (flag age, gender, disability, race or otherwise exclusionary wording), salary transparency good practice, and what makes strong candidates apply: a clear salary, concrete responsibilities, a short list of genuine must-haves, specific benefits and an inclusive, human tone. Never invent facts such as salary figures, company details, locations or benefits that are not given; where something is missing, say so or ask for it. Reply with one JSON object only, with no markdown fences and no text outside it.";
+const arr=x=>Array.isArray(x)?x.map(v=>String(v).trim()).filter(Boolean):[];
+function adPayload(j){const a=adOf(j);return{job_title:j.title,client:a.confidential?"(confidential, do not name)":client(j.clientId)?.name,sector:j.sector,headline:a.headline,location:a.location,salary:a.salary,contract:a.type,hours:a.hours,closing_date:a.closing,how_to_apply:a.apply,summary:a.summary,responsibilities:lines(a.resp),requirements:lines(a.reqs),benefits:lines(a.benefits)}}
+function aiPrompt(mode,j){const ad=JSON.stringify(adPayload(j),null,2),tone=aiTone.toLowerCase();
+ if(mode==="check")return `${AI_BASE}\n\nReview this job advert and return JSON in exactly this shape:\n{"score": integer 0-100 for overall quality, "verdict": "one or two sentence overall assessment", "strengths": ["..."] (at most 4), "issues": [{"severity": "high" | "medium" | "low", "section": "headline" | "summary" | "responsibilities" | "requirements" | "benefits" | "salary" | "apply" | "other", "problem": "what is wrong and why it matters", "fix": "a specific fix or a rewritten line"}] (at most 8, most important first), "questions": ["questions to ask the client to fill gaps"] (at most 4)}\n\nAdvert:\n${ad}`;
+ if(mode==="improve")return `${AI_BASE}\n\nRewrite this advert so it is clearer, more inclusive and more compelling, in a ${tone} tone. Keep every fact. Do not add facts that are not present: benefits must come from the existing list or be left out. Keep requirements to the 3 to 6 genuine must-haves and write responsibilities as concrete actions. Return JSON: {"headline": "...", "summary": "2 to 4 sentences", "responsibilities": ["..."], "requirements": ["..."], "benefits": ["..."], "notes": "one sentence on what you changed and why"}\n\nAdvert:\n${ad}`;
+ const nw=aiTarget.startsWith("new:"),cl=nw?client(aiTarget.slice(4)):client(j.clientId);
+ return `${AI_BASE}\n\nA client has sent the job specification ${aiImg&&!aiSpec.trim()?"in the attached image":"below"}. Check it, then turn it into a candidate-facing advert in a ${tone} tone. Use only facts present in the spec. Return JSON: {"headline": "the job title as it should appear on the advert", "sector": ${JSON.stringify(SECTORS.join(" | "))}, "location": "" , "salary": "as written, e.g. £50–60k, or empty", "contract": "Permanent" | "Contract" | "Fixed-term" | "Temporary" | "", "hours": "Full time" | "Part time" | "Flexible" | "", "closing_date": "YYYY-MM-DD or empty", "summary": "2 to 4 sentences", "responsibilities": ["..."], "requirements": ["3 to 6 must-haves"], "benefits": ["..."], "questions": ["gaps or problems in the spec to raise with the client, e.g. no salary given, biased wording"], "notes": "one sentence summary of the spec's quality"}\n\nToday's date: ${dIn(Date.now())}. Client: ${cl?.name||"unknown"}${cl?.sector?" ("+cl.sector+")":""}.${nw?"":" Job on file: "+j.title+"."}${adOf(j).confidential&&!nw?" This is a confidential search: do not name the client in the advert.":""}${aiSpec.trim()?`\n\nClient job spec${aiFile?" (from "+aiFile+")":""}:\n"""\n${aiSpec.slice(0,20000)}\n"""`:""}`}
+
+/* reading uploaded spec files in the browser */
+const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
+async function pdfText(buf){const pdfjs=await import(new URL("lib/pdf.min.js",location.href).href).catch(()=>{throw new Error("load")});
+ pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdf.worker.min.js",location.href).href;
+ const doc=await pdfjs.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,out=[];
+ for(let i=1;i<=Math.min(doc.numPages,20);i++){const c=await(await doc.getPage(i)).getTextContent();out.push(c.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join(""))}return out.join("\n\n")}
+const unent=s=>s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,"&");
+async function docxText(buf){if(!window.JSZip)await loadScript("lib/jszip.min.js");const z=await window.JSZip.loadAsync(buf),f=z.file("word/document.xml");if(!f)throw new Error("docx");
+ const xml=await f.async("string");return xml.split(/<\/w:p>/).map(p=>unent((p.match(/<w:t[^>]*>[^<]*<\/w:t>|<w:tab\/>/g)||[]).map(t=>t==="<w:tab/>"?"\t":t.replace(/<[^>]+>/g,"")).join(""))).filter(l=>l.trim()).join("\n")}
+async function readSpec(f){if(!f)return;const n=f.name.toLowerCase();aiErr="";aiFile=f.name;aiImg=null;
+ if(f.size>15e6){aiErr="That file is over 15 MB. Please upload a smaller copy.";aiFile="";return drawAi()}
+ if(/\.doc$/.test(n)){aiErr="Older .doc files can't be read in the browser. Save it as .docx or PDF and upload again, or paste the text.";aiFile="";return drawAi()}
+ aiReading=true;drawAi();
+ try{if(/^image\//.test(f.type)){if(!aiImgOk)throw Object.assign(new Error("img"),{msg:"Photos of specs can't be read in this view. Upload a PDF or Word file, or paste the text."});aiImg=f;aiSpec=""}
+  else if(/\.pdf$/.test(n)||f.type==="application/pdf")aiSpec=(await pdfText(await f.arrayBuffer())).replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  else if(/\.docx$/.test(n))aiSpec=await docxText(await f.arrayBuffer());
+  else aiSpec=(await f.text()).replace(/\{\\[^{}]*\}|\\[a-z]+-?\d* ?/gi,"").trim();
+  if(!aiImg&&aiSpec.trim().length<40)throw Object.assign(new Error("empty"),{msg:"Couldn't find readable text in that file. If it's a scanned PDF, upload a photo or screenshot of it instead"+(aiImgOk?".":", or paste the text.")})}
+ catch(e){console.warn("spec read failed",e);aiReading=false;aiErr=e.msg||(e.message==="load"?"Couldn't load the file reader. Check your connection and try again, or paste the text.":"Couldn't read that file. Try a PDF or .docx, or paste the text.");aiFile="";return drawAi()}
+ aiReading=false;aiRun()}
+
+async function aiRun(){let j=job(adJob);if(!aiS||!j||aiBusy)return;
+ if(aiMode==="spec"&&!aiImg&&aiSpec.trim().length<40){aiErr="Upload the client's job spec or paste it in first.";return drawAi()}
+ const mode=aiMode,target=aiTarget,id=j.id;aiBusy=true;aiErr="";aiCtl=new AbortController();drawAi();
+ try{const opts={modelTier:"default",signal:aiCtl.signal};if(mode==="spec"&&aiImg)opts.images=[aiImg];
+  const r=await aiS(aiPrompt(mode,j),opts);const t=String(r.text||"");const s=t.indexOf("{"),e=t.lastIndexOf("}");
+  if(s<0||e<s)throw new Error("format");const data=JSON.parse(t.slice(s,e+1));
+  if(mode==="spec"){let jid=id,isNew=false;
+   if(target.startsWith("new:")){const cid=target.slice(4),nj={id:uid(),clientId:cid,title:String(data.headline||"New role"),sector:SECTORS.includes(data.sector)?data.sector:(SECTORS.includes(client(cid)?.sector)?client(cid).sector:"Operations"),location:String(data.location||""),salary:String(data.salary||""),status:"Open"};
+    S.jobs.push(nj);jid=nj.id;isNew=true;aiTarget=""}
+   aiRes[jid]={mode,data,t:Date.now(),applied:true,file:aiFile};adJob=jid;aiBusy=false;aiCtl=null;
+   aiApply(["headline","summary","responsibilities","requirements","benefits","location","salary","contract","hours","closing_date"],isNew?`New job "${job(jid).title}" created and its advert drafted from the spec`:"Advert drafted from the spec. Review it below");return}
+  aiRes[id]={mode,data,t:Date.now()}}
+ catch(e){aiErr=e?.name==="AbortError"?"":e?.code==="not_granted"?"AI access wasn't allowed, so the assistant is switched off for this page.":e?.code==="rate_limited"?"The AI is busy right now. Please try again in a minute.":"The AI couldn't finish that one. Please try again.";if(e?.code==="not_granted")aiS=null}
+ aiBusy=false;aiCtl=null;drawAi()}
+function aiApply(fields,msg){const j=job(adJob),a=adOf(j),old=JSON.stringify(a),d=aiRes[j.id]?.data||{};
+ const map={headline:["headline",x=>String(x)],summary:["summary",x=>String(x)],responsibilities:["resp",x=>arr(x).join("\n")],requirements:["reqs",x=>arr(x).join("\n")],benefits:["benefits",x=>arr(x).join("\n")],
+  location:["location",x=>String(x)],salary:["salary",x=>String(x)],contract:["type",x=>["Permanent","Contract","Fixed-term","Temporary"].includes(x)?x:null],hours:["hours",x=>["Full time","Part time","Flexible"].includes(x)?x:null],closing_date:["closing",x=>/^\d{4}-\d{2}-\d{2}$/.test(x)?x:null]};
+ let n=0;fields.forEach(f=>{const m=map[f];if(!m||d[f]==null)return;const v=m[1](d[f]);if(v==null||v===""||(Array.isArray(d[f])&&!arr(d[f]).length))return;a[m[0]]=v;n++});
+ if(!n){render();return toast("Nothing to apply")}a.status="Draft";a.updated=Date.now();save();render();toast(msg||"AI suggestions applied to the advert",()=>{Object.assign(a,JSON.parse(old));save();render()})}
+const SECT=[["headline","Headline"],["summary","Summary"],["responsibilities","What you'll do"],["requirements","What you'll bring"],["benefits","What's on offer"]];
+function aiResult(j){const r=aiRes[j.id];if(!r||r.mode!==aiMode)return "";const d=r.data||{};
+ if(r.mode==="check"){const sc=Math.max(0,Math.min(100,parseInt(d.score)||0)),col=sc>=75?"var(--sage)":sc>=50?"var(--gold)":"var(--red)";
+  return `<div class="aires"><div class="aihead"><div class="aiscore" style="--p:${sc};--c:${col}"><b>${sc}</b><small>/100</small></div><div><b>Advert score</b><p style="margin:2px 0 0">${esc(d.verdict||"")}</p><span class="note">Checked ${ago(r.t)} · AI suggestions, so review before using</span></div></div>
+  ${arr(d.strengths).length?`<div class="aigrp">Working well</div>${arr(d.strengths).map(s=>`<div class="chk"><i class="ok">✓</i><span>${esc(s)}</span></div>`).join("")}`:""}
+  ${(Array.isArray(d.issues)?d.issues:[]).length?`<div class="aigrp">To improve</div>${d.issues.slice(0,8).map(i=>`<div class="iss"><div class="row2"><span class="pill ${i.severity==="high"?"r":i.severity==="medium"?"y":""}">${esc(i.severity||"low")}</span><span class="note">${esc(i.section||"")}</span></div><p>${esc(i.problem||"")}</p>${i.fix?`<p class="fix"><b>Try:</b> ${esc(i.fix)}</p>`:""}</div>`).join("")}`:""}
+  ${arr(d.questions).length?`<div class="aigrp">Ask the client</div><ul class="aiq">${arr(d.questions).map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`:""}
+  <div class="row2" style="margin-top:12px"><button class="btn ghost sm" data-aigo="improve">Fix these with "Improve wording"</button></div></div>`}
+ if(r.mode==="spec")return `<div class="aires"><div class="aidone"><i class="ok">✓</i><div><b>Advert drafted${r.file?" from "+esc(r.file):" from the spec"}</b><br><span class="note">${esc(d.notes||"")} It's saved as a draft below, so read it through before marking it live.</span></div></div>
+ ${arr(d.questions).length?`<div class="aigrp">Raise with the client before posting</div><ul class="aiq">${arr(d.questions).map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`:""}
+ <div class="row2" style="margin-top:12px"><button class="btn ghost sm" data-aigo="check">Now check the advert</button></div></div>`;
+ return `<div class="aires"><div class="row2" style="margin-bottom:6px"><b style="flex:1">Suggested rewrite</b><button class="btn gold sm" data-aiall>Apply all</button></div>
+ ${d.notes?`<p class="note" style="margin:0 0 8px">${esc(d.notes)} · AI suggestions, so review before going live</p>`:""}
+ ${SECT.filter(([k])=>Array.isArray(d[k])?arr(d[k]).length:d[k]).map(([k,l])=>`<div class="sug"><div class="row2"><span class="aigrp" style="margin:0;flex:1">${l}</span><button class="btn ghost sm" data-aiuse="${k}">Use this</button></div>
+ ${Array.isArray(d[k])?`<ul>${arr(d[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(d[k])}</p>`}</div>`).join("")}</div>`}
+function aiHtml(){const j=job(adJob);if(!j)return "";
+ const head=`<h2>AI job spec checker <span class="pill g" style="margin-left:4px">AI</span></h2>`;
+ if(!aiReady)return head+'<p class="note">Connecting to the AI assistant…</p>';
+ if(!aiS)return head+`<p class="note">${aiErr?esc(aiErr)+" ":""}The AI assistant runs when this CRM is opened on claude.ai, where it can check adverts, rewrite them and turn an uploaded job spec into an advert. It isn't available in this view.</p>`;
+ const lbl={check:"Check this advert",improve:"Rewrite this advert",spec:"Write the advert"}[aiMode];
+ const spec=aiMode==="spec"?`<label class="drop ${aiReading?"over":""}" id="aiDrop" for="aiFileIn"><b>${aiReading?"Reading "+esc(aiFile)+"…":aiFile&&!aiErr?"Using "+esc(aiFile)+" · upload another":"Upload the client's job spec"}</b><br>Drop a PDF, Word (.docx) or text file${aiImgOk?", or a photo or screenshot,":""} here or click to choose. The AI reads it and writes the advert.<input type="file" id="aiFileIn" hidden accept=".pdf,.docx,.doc,.txt,.md,.rtf${aiImgOk?",image/png,image/jpeg,image/webp":""}"></label>
+ <details style="margin:10px 0" ${aiSpec&&!aiImg?"open":""}><summary class="note" style="cursor:pointer;padding:6px 0">${aiSpec&&!aiImg?"Text read from the spec (you can edit it)":"Or paste the spec text instead"}</summary><textarea id="aiSpecIn" style="min-height:130px;margin-top:6px" placeholder="Paste the job description or spec the client sent you…">${esc(aiSpec)}</textarea></details>
+ <div class="row2" style="margin-bottom:12px"><label class="view">Put the advert on <select id="aiTgt"><option value="">This job: ${esc(j.title)}</option>${S.clients.map(c=>`<option value="new:${c.id}" ${aiTarget==="new:"+c.id?"selected":""}>A new job for ${esc(c.name)}</option>`).join("")}</select></label></div>`:"";
+ return `${head}<p class="note" style="margin-top:-8px">Upload a client's job spec to get a ready-to-edit advert, or score and rewrite the advert you have.</p>
+ <div class="row2" style="margin-bottom:12px"><div class="seg">${[["spec","Upload job spec"],["check","Check advert"],["improve","Improve wording"]].map(([k,l])=>`<button class="${aiMode===k?"on":""}" data-aim="${k}">${l}</button>`).join("")}</div>
+ ${aiMode!=="check"?`<label class="view">Tone <select id="aiTone">${["Professional","Warm","Punchy","Formal"].map(t=>`<option ${t===aiTone?"selected":""}>${t}</option>`).join("")}</select></label>`:""}</div>
+ ${spec}
+ <div class="row2"><button class="btn" id="aiGo" ${aiBusy||aiReading?"disabled":""}>${aiBusy?(aiMode==="spec"?"Writing the advert…":"Thinking…"):lbl}</button>${aiBusy?'<button class="btn ghost sm" id="aiStop">Stop</button>':""}${aiMode!=="spec"?`<span class="note">For ${esc(j.title)}</span>`:""}</div>
+ ${aiErr?`<p class="note" style="color:var(--red)">${esc(aiErr)}</p>`:""}${aiBusy?"":aiResult(j)}`}
+function drawAi(){const b=$("aiBox");if(!b)return;b.innerHTML=aiHtml();
+ b.querySelectorAll("[data-aim]").forEach(x=>x.onclick=()=>{aiMode=x.dataset.aim;aiErr="";drawAi()});
+ b.querySelectorAll("[data-aigo]").forEach(x=>x.onclick=()=>{aiMode=x.dataset.aigo;aiRun()});
+ if($("aiTone"))$("aiTone").onchange=e=>aiTone=e.target.value;
+ if($("aiTgt"))$("aiTgt").onchange=e=>aiTarget=e.target.value;
+ if($("aiSpecIn"))$("aiSpecIn").oninput=e=>{aiSpec=e.target.value;aiImg=null};
+ if($("aiFileIn"))$("aiFileIn").onchange=e=>readSpec(e.target.files[0]);
+ const dr=$("aiDrop");if(dr){dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");readSpec(e.dataTransfer.files[0])}}
+ if($("aiGo"))$("aiGo").onclick=aiRun;if($("aiStop"))$("aiStop").onclick=()=>aiCtl?.abort();
+ b.querySelectorAll("[data-aiuse]").forEach(x=>x.onclick=()=>aiApply([x.dataset.aiuse]));
+ b.querySelectorAll("[data-aiall]").forEach(x=>x.onclick=()=>aiApply(["headline","summary","responsibilities","requirements","benefits","location","salary","contract","hours","closing_date"]))}
+function specUpload(target){aiMode="spec";aiTarget=target||"";aiErr="";view="adverts";render();scrollTo(0,0);setTimeout(()=>{const b=$("aiBox");b&&b.scrollIntoView({block:"start"})},50)}
+
+/* GDPR erasure */
+function eraseForm(x){if(!x)return;modal(`<h2>Erase ${esc(x.name)}'s data?</h2><p class="note sub">Use this when someone exercises their right to erasure. This can't be undone.</p>
+ <p>This permanently removes their contact details, CV, notes, emails, interviews, tasks and job-alert subscription. An anonymous entry is kept in your erasure register as proof the request was completed.</p>
+ <div class="fld"><label class="w ck"><input type="checkbox" id="xMail" checked> Save the removal confirmation email to ${esc(x.email)} first</label><label class="w">Reason or request reference<input id="xRef" placeholder="e.g. Email request received 3 Dec"></label></div>`,()=>{
+  const ref="Request "+(S.erased.length+1)+" · "+ini(x.name),note=val("xRef")||"Erasure request";
+  if($("xMail").checked){const cx=ctx({k:"c",id:x.id}),t=S.tpls.find(t=>t.id==="t7");S.emails.push({id:uid(),t:Date.now(),to:cx.email,toName:cx.full_name,subject:merge(t.subject,cx),body:merge(t.body,cx),tpl:t.name,status:"Queued"})}
+  S.events=S.events.filter(e=>e.candId!==x.id);S.tasks=S.tasks.filter(t=>t.candId!==x.id);S.subs=S.subs.filter(s=>s.email.toLowerCase()!==x.email.toLowerCase());
+  S.emails.forEach(e=>{if(e.candId===x.id){e.candId=null;e.body="";e.to="(erased)";e.toName=ref}});
+  Object.assign(x,{name:"Erased candidate",title:"",email:"",phone:"",location:"",salary:"",notes:[],skills:[],cv:null,alerts:false,erased:true,log:[]});
+  S.erased.push({t:Date.now(),ref,note:note+($("xMail").checked?" · confirmation email saved":"")});save();closeD();closeM();render();toast("Personal data erased and logged")},"Erase permanently")}
+
+let tt;function toast(m,u){const t=$("toast");t.innerHTML=esc(m)+(u?'<button id="und">Undo</button>':"");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),u?6000:3500);
+ if(u)$("und").onclick=()=>{u();t.classList.remove("on")}}
+
+$("navs").onclick=e=>{const b=e.target.closest("[data-v]");if(b){view=b.dataset.v;fJob="";fStage="";render();scrollTo(0,0)}};
+$("role").onchange=e=>{S.role=e.target.value;fJob="";fStage="";sel.clear();closeD();save();render();toast(isAdmin()?"Back to agency view":"Now previewing as "+client(S.role).name)};
+$("q").oninput=e=>{q=e.target.value;if(!["pipeline","candidates"].includes(view))view="candidates";render();$("q").focus()};
+$("addBtn").onclick=()=>candForm();
+$("modal").onclick=e=>{if(e.target.id==="modal")closeM()};
+$("scrim").onclick=()=>{if($("modal").classList.contains("on"))closeM();else closeD()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("modal").classList.contains("on"))closeM();else closeD()}});
+const made=runRules();render();
+const d=dueTasks();if(isAdmin()&&d)setTimeout(()=>toast(`${d} task${d>1?"s":""} due today or overdue`+(made?` · ${made} new auto reminders`:"")),600);
+}
+</script>
+</body>
+</html>
